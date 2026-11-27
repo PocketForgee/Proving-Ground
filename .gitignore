@@ -1,0 +1,13 @@
+workspace/
+work/
+.env
+__pycache__/
+*.pyc
+keys.txt
+cache/
+docs/video/renders/
+docs/video/.hyperframes/
+node_modules/
+docs/video/.media/
+docs/video/work_audio/
+docs/video/.thumbnails/
