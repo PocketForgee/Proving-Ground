@@ -1,0 +1,85 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..61f8c42 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import Duration as Duration
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..16cf62a 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,11 +4,13 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+ import uuid
+ from datetime import datetime
++from datetime import timedelta
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+@@ -590,6 +592,54 @@ class DateTime(ParamType[datetime]):
+         return "DateTime"
+ 
+ 
++class Duration(ParamType[timedelta]):
++    """The Duration type converts strings like ``"1h30m"`` into
++    :class:`datetime.timedelta` objects.
++
++    A duration is one or more ``<integer><unit>`` parts with units ``d``,
++    ``h``, ``m`` and ``s``, in that order, each used at most once. A bare
++    integer is a number of seconds.
++    """
++
++    name = "duration"
++
++    _pattern = re.compile(
++        r"(?:(?P<d>\d+)d)?(?:(?P<h>\d+)h)?(?:(?P<m>\d+)m)?(?:(?P<s>\d+)s)?"
++    )
++
++    def get_metavar(self, param: Parameter, ctx: Context) -> str:
++        return "DURATION"
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> timedelta:
++        if isinstance(value, timedelta):
++            return value
++
++        text = str(value).strip().lower()
++
++        if text.isdigit():
++            return timedelta(seconds=int(text))
++
++        match = self._pattern.fullmatch(text)
++
++        if text and match is not None:
++            parts = {k: int(v) for k, v in match.groupdict().items() if v}
++            return timedelta(
++                days=parts.get("d", 0),
++                hours=parts.get("h", 0),
++                minutes=parts.get("m", 0),
++                seconds=parts.get("s", 0),
++            )
++
++        self.fail(
++            _("{value!r} is not a valid duration.").format(value=value), param, ctx
++        )
++
++    def __repr__(self) -> str:
++        return "Duration"
++
++
+ class _NumberParamTypeBase(
+     ParamType[_ValueT_co], t.Generic[_ValueT_contra, _ValueT_co]
+ ):
