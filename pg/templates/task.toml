@@ -1,0 +1,40 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "proving-ground/{slug}"
+version = "1.0.0"
+description = {title_json}
+authors = []
+keywords = ["click", "python", "feature", "{axis}"]
+
+[metadata]
+repo = "pallets/click"
+repo_url = "https://github.com/pallets/click"
+base_commit = "{base_commit}"
+base_tag = "{base_tag}"
+license = "BSD-3-Clause"
+language = "python"
+test_runner = "pytest"
+task_type = "feature"
+axis = "{axis}"
+category = "software_engineering"
+generator = "proving-ground"
+generator_model = "{model}"
+generation_attempts = {attempts}
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+
+# Snapshot the agent's code changes (tests/ excluded) for the fresh verifier container.
+[[verifier.collect]]
+command = "mkdir -p /logs/artifacts && cd /app && git add -A && git diff --cached --binary {base_commit} -- . ':(exclude)tests' > /logs/artifacts/agent.patch"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
