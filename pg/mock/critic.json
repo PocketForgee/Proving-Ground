@@ -1,0 +1,11 @@
+{"verdicts": [
+ {"slug": "byte-size-param-type", "exists": false, "evidence": ""},
+ {"slug": "option-conflicts-with", "exists": false, "evidence": ""},
+ {"slug": "command-examples-section", "exists": false, "evidence": ""},
+ {"slug": "path-allowed-extensions", "exists": false, "evidence": ""},
+ {"slug": "group-default-command", "exists": false, "evidence": ""},
+ {"slug": "enum-choice-param-type", "exists": true, "evidence": "CHANGES.md: `Choice` is now generic and supports any iterable value. This allows you to use enums and other non-`str` values. {pr}`2796`"},
+ {"slug": "option-deprecation-flag", "exists": true, "evidence": "CHANGES.md: `deprecated: bool | str` can now be used on options and arguments. {issue}`2263` {pr}`2271`"},
+ {"slug": "case-insensitive-options", "exists": true, "evidence": "API map: Context(token_normalize_func=...) normalises option and command names, e.g. str.lower"},
+ {"slug": "option-show-envvar-help", "exists": false, "evidence": ""}
+]}
