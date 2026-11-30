@@ -1,0 +1,178 @@
+<instruction_md>
+# Restrict `click.Path` to allowed file extensions
+
+Commands that read a config or data file usually accept only some formats, for example `--config settings.yaml` but not `settings.txt`. Today users validate the suffix in a callback, after Click has already accepted the value. Add an option to `click.Path` that rejects values with the wrong extension.
+
+## Requirements
+
+- **R1.** `click.Path` accepts a new keyword argument `allowed_extensions`, a sequence of allowed extensions such as `(".json", ".yaml")`. It is stored as the attribute `allowed_extensions`: a `tuple` of strings, or `None` when not given. The default is `None`, which means no extension check, so existing behaviour is unchanged.
+- **R2.** Every extension must start with a dot. Otherwise `click.Path` raises `ValueError` when it is created, with the message `Path extensions must start with '.': '<extension>'.` (the first invalid extension in `repr` form).
+- **R3.** When `allowed_extensions` is set, a value is accepted only if its file name ends with one of the extensions. The comparison is case-insensitive and multi-part extensions work (`".tar.gz"` accepts `backup.TAR.GZ`). The check applies whether or not the path exists, and runs before any other check (such as `exists=True`).
+- **R4.** A rejected value is a bad parameter with the message `<Name> '<value>' does not have an allowed extension (<list>).` where `<Name>` is the type's capitalised name as used in Click's other path errors (`Path`, `File` or `Directory`), `<value>` is the value as given and `<list>` is the allowed extensions joined with `, `, in the given order. On the command line this is a usage error with exit code 2.
+- **R5.** The single dash `-` accepted by `allow_dash=True` is never subject to the extension check.
+
+Do not change the behaviour of `click.Path` when `allowed_extensions` is not given.
+</instruction_md>
+<edit file="src/click/types.py">
+<search>
+        path_type: type[_PathT_co] | None = None,
+        executable: bool = False,
+    ) -> None:
+        self.exists = exists
+</search>
+<replace>
+        path_type: type[_PathT_co] | None = None,
+        executable: bool = False,
+        allowed_extensions: cabc.Sequence[str] | None = None,
+    ) -> None:
+        self.exists = exists
+</replace>
+</edit>
+<edit file="src/click/types.py">
+<search>
+        self.allow_dash = allow_dash
+        self.type: type[_PathT_co] | None = path_type
+</search>
+<replace>
+        self.allow_dash = allow_dash
+        self.type: type[_PathT_co] | None = path_type
+        self.allowed_extensions: tuple[str, ...] | None = None
+
+        if allowed_extensions is not None:
+            for ext in allowed_extensions:
+                if not ext.startswith("."):
+                    raise ValueError(
+                        f"Path extensions must start with '.': {ext!r}."
+                    )
+
+            self.allowed_extensions = tuple(allowed_extensions)
+</replace>
+</edit>
+<edit file="src/click/types.py">
+<search>
+        if not is_dash:
+            if self.resolve_path:
+                rv = os.path.realpath(rv)
+</search>
+<replace>
+        if not is_dash:
+            if self.allowed_extensions is not None:
+                file_name = os.path.basename(os.fsdecode(value)).lower()
+
+                if not file_name.endswith(
+                    tuple(ext.lower() for ext in self.allowed_extensions)
+                ):
+                    self.fail(
+                        _(
+                            "{name} {filename!r} does not have an allowed"
+                            " extension ({extensions})."
+                        ).format(
+                            name=self.name.title(),
+                            filename=format_filename(value),
+                            extensions=", ".join(self.allowed_extensions),
+                        ),
+                        param,
+                        ctx,
+                    )
+
+            if self.resolve_path:
+                rv = os.path.realpath(rv)
+</replace>
+</edit>
+<tests_py>
+import pathlib
+
+import pytest
+
+import click
+from click.testing import CliRunner
+
+
+def _cli(**path_kwargs):
+    @click.command()
+    @click.argument("src", type=click.Path(**path_kwargs))
+    def cli(src):
+        click.echo(f"got {src}")
+
+    return cli
+
+
+def test_r1_attribute():
+    assert click.Path(allowed_extensions=[".json", ".yaml"]).allowed_extensions == (".json", ".yaml")
+    assert click.Path().allowed_extensions is None
+
+
+def test_r1_default_unchanged(tmp_path):
+    result = CliRunner().invoke(_cli(), ["notes.anything"])
+    assert result.exit_code == 0
+    assert result.output == "got notes.anything\n"
+
+
+@pytest.mark.parametrize("bad", ["json", "yaml"])
+def test_r2_extension_must_start_with_dot(bad):
+    with pytest.raises(ValueError) as exc:
+        click.Path(allowed_extensions=[".toml", bad])
+    assert str(exc.value) == f"Path extensions must start with '.': {bad!r}."
+
+
+@pytest.mark.parametrize(
+    "value", ["conf.json", "CONF.JSON", "dir/sub/settings.Yaml", "backup.TAR.GZ"]
+)
+def test_r3_allowed_case_insensitive(value):
+    t = click.Path(allowed_extensions=(".json", ".yaml", ".tar.gz"))
+    assert t.convert(value, None, None) == value
+
+
+def test_r3_checked_before_exists(tmp_path):
+    cli = _cli(exists=True, allowed_extensions=[".json"])
+    result = CliRunner().invoke(cli, [str(tmp_path / "missing.txt")])
+    assert result.exit_code == 2
+    assert "does not have an allowed extension (.json)." in result.output
+    assert "does not exist" not in result.output
+
+
+def test_r3_existing_file_still_checked(tmp_path):
+    good = tmp_path / "a.json"
+    good.write_text("{}")
+    bad = tmp_path / "a.txt"
+    bad.write_text("")
+    cli = _cli(exists=True, allowed_extensions=[".json"])
+    assert CliRunner().invoke(cli, [str(good)]).exit_code == 0
+    assert CliRunner().invoke(cli, [str(bad)]).exit_code == 2
+
+
+def test_r3_pathlib_value():
+    t = click.Path(allowed_extensions=[".json"], path_type=pathlib.Path)
+    assert t.convert(pathlib.Path("x.json"), None, None) == pathlib.Path("x.json")
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "name"),
+    [({}, "Path"), ({"dir_okay": False}, "File"), ({"file_okay": False}, "Directory")],
+)
+def test_r4_message(kwargs, name):
+    t = click.Path(allowed_extensions=[".json", ".yml"], **kwargs)
+    with pytest.raises(click.BadParameter) as exc:
+        t.convert("data.txt", None, None)
+    assert exc.value.message == (
+        f"{name} 'data.txt' does not have an allowed extension (.json, .yml)."
+    )
+
+
+def test_r4_usage_error_exit_code():
+    result = CliRunner().invoke(_cli(allowed_extensions=[".csv"]), ["report.json"])
+    assert result.exit_code == 2
+    assert "Path 'report.json' does not have an allowed extension (.csv)." in result.output
+
+
+def test_r4_name_without_extension_rejected():
+    with pytest.raises(click.BadParameter):
+        click.Path(allowed_extensions=[".json"]).convert("json", None, None)
+
+
+def test_r5_dash_is_exempt():
+    t = click.Path(allowed_extensions=[".json"], allow_dash=True)
+    assert t.convert("-", None, None) == "-"
+    with pytest.raises(click.BadParameter):
+        click.Path(allowed_extensions=[".json"]).convert("-", None, None)
+</tests_py>

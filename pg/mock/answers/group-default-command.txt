@@ -1,0 +1,212 @@
+<instruction_md>
+# Let a group run a default subcommand
+
+Tools like `git stash` (which means `git stash push`) run a sensible subcommand when the user names none. In Click a group without a subcommand either shows help or runs only the group callback, so authors write custom `Group` subclasses to get this. Add built-in support for a default subcommand.
+
+## Requirements
+
+- **R1.** `click.Group` (and so the `@click.group` and `@group.group` decorators) accepts a new keyword argument `default_command`, the name of a subcommand. It is stored as the attribute `group.default_command`. The default is `None`, which keeps the current behaviour.
+- **R2.** When a group with a `default_command` is invoked without a subcommand, Click invokes the named subcommand as if the user had typed its name with no further arguments. Group options given before it are still processed, the group callback runs first, and `ctx.invoked_subcommand` is the default command's name. This also works for groups with `chain=True`.
+- **R3.** When `default_command` is set and `no_args_is_help` is not given, `no_args_is_help` defaults to `False`, so running the group with no arguments runs the default command. An explicit `no_args_is_help=True` still shows the help page.
+- **R4.** If `default_command` names a command the group does not have, invoking the group without a subcommand fails with the usual usage error `No such command '<name>'.` and exit code 2.
+- **R5.** Giving a subcommand explicitly behaves exactly as before. `default_command` takes precedence over `invoke_without_command=True` when no subcommand is given.
+- **R6.** Because the subcommand becomes optional, the usage line of a group with a `default_command` shows the subcommand metavar in brackets, like `invoke_without_command=True` does: `[COMMAND] [ARGS]...` (or `[COMMAND1] [ARGS]... [COMMAND2 [ARGS]...]...` in chain mode). A custom `subcommand_metavar` is used unchanged.
+
+Do not change the behaviour of groups without `default_command`.
+</instruction_md>
+<edit file="src/click/core.py">
+<search>
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+        super().__init__(name, **kwargs)
+</search>
+<replace>
+        chain: bool = False,
+        result_callback: t.Callable[..., t.Any] | None = None,
+        default_command: str | None = None,
+        **kwargs: t.Any,
+    ) -> None:
+        super().__init__(name, **kwargs)
+
+        #: The subcommand invoked when the group is called without one.
+        self.default_command = default_command
+        optional_command = invoke_without_command or default_command is not None
+</replace>
+</edit>
+<edit file="src/click/core.py">
+<search>
+        if no_args_is_help is None:
+            no_args_is_help = not invoke_without_command
+</search>
+<replace>
+        if no_args_is_help is None:
+            no_args_is_help = not optional_command
+</replace>
+</edit>
+<edit file="src/click/core.py">
+<search>
+            if chain:
+                if invoke_without_command:
+                    subcommand_metavar = "[COMMAND1] [ARGS]... [COMMAND2 [ARGS]...]..."
+                else:
+                    subcommand_metavar = "COMMAND1 [ARGS]... [COMMAND2 [ARGS]...]..."
+            elif invoke_without_command:
+                subcommand_metavar = "[COMMAND] [ARGS]..."
+</search>
+<replace>
+            if chain:
+                if optional_command:
+                    subcommand_metavar = "[COMMAND1] [ARGS]... [COMMAND2 [ARGS]...]..."
+                else:
+                    subcommand_metavar = "COMMAND1 [ARGS]... [COMMAND2 [ARGS]...]..."
+            elif optional_command:
+                subcommand_metavar = "[COMMAND] [ARGS]..."
+</replace>
+</edit>
+<edit file="src/click/core.py">
+<search>
+        if not ctx._protected_args:
+            if self.invoke_without_command:
+</search>
+<replace>
+        if not ctx._protected_args and self.default_command is not None:
+            ctx._protected_args = [self.default_command]
+
+        if not ctx._protected_args:
+            if self.invoke_without_command:
+</replace>
+</edit>
+<tests_py>
+import click
+from click.testing import CliRunner
+
+
+def _cli(**group_kwargs):
+    log = []
+
+    @click.group(default_command="status", **group_kwargs)
+    @click.option("--verbose", is_flag=True)
+    @click.pass_context
+    def cli(ctx, verbose):
+        log.append(("group", verbose, ctx.invoked_subcommand))
+
+    @cli.command()
+    @click.option("--short", is_flag=True)
+    def status(short):
+        log.append(("status", short))
+        click.echo("status ran")
+
+    @cli.command()
+    def push():
+        log.append(("push",))
+        click.echo("push ran")
+
+    return cli, log
+
+
+def test_r1_attribute():
+    assert click.Group("g", default_command="run").default_command == "run"
+    assert click.Group("g").default_command is None
+
+    @click.group()
+    def top():
+        pass
+
+    @top.group(default_command="list")
+    def sub():
+        pass
+
+    assert sub.default_command == "list"
+
+
+def test_r2_default_runs_with_group_options():
+    cli, log = _cli()
+    result = CliRunner().invoke(cli, ["--verbose"])
+    assert result.exit_code == 0, result.output
+    assert result.output == "status ran\n"
+    assert log == [("group", True, "status"), ("status", False)]
+
+
+def test_r2_chain_mode():
+    @click.group(chain=True, default_command="build", result_callback=None)
+    def cli():
+        pass
+
+    @cli.command()
+    def build():
+        click.echo("build ran")
+        return "b"
+
+    result = CliRunner().invoke(cli, [])
+    assert result.exit_code == 0, result.output
+    assert result.output == "build ran\n"
+
+
+def test_r3_no_args_runs_default():
+    cli, log = _cli()
+    result = CliRunner().invoke(cli, [])
+    assert result.exit_code == 0, result.output
+    assert log == [("group", False, "status"), ("status", False)]
+
+
+def test_r3_explicit_no_args_is_help():
+    cli, log = _cli(no_args_is_help=True)
+    result = CliRunner().invoke(cli, [])
+    assert "Usage:" in result.output
+    assert log == []
+
+
+def test_r4_unknown_default_command():
+    @click.group(default_command="nope")
+    def cli():
+        pass
+
+    @cli.command()
+    def real():
+        pass
+
+    result = CliRunner().invoke(cli, [])
+    assert result.exit_code == 2
+    assert "No such command 'nope'." in result.output
+
+
+def test_r5_explicit_subcommand_unchanged():
+    cli, log = _cli()
+    result = CliRunner().invoke(cli, ["push"])
+    assert result.exit_code == 0, result.output
+    assert result.output == "push ran\n"
+    assert log == [("group", False, "push"), ("push",)]
+    result = CliRunner().invoke(cli, ["status", "--short"])
+    assert log[-1] == ("status", True)
+
+
+def test_r5_precedence_over_invoke_without_command():
+    cli, log = _cli(invoke_without_command=True)
+    result = CliRunner().invoke(cli, [])
+    assert result.exit_code == 0, result.output
+    assert log == [("group", False, "status"), ("status", False)]
+
+
+def test_r6_usage_metavar():
+    cli, _ = _cli()
+    result = CliRunner().invoke(cli, ["--help"])
+    assert "Usage: cli [OPTIONS] [COMMAND] [ARGS]..." in result.output
+
+    @click.group(chain=True, default_command="a")
+    def chained():
+        pass
+
+    result = CliRunner().invoke(chained, ["--help"])
+    assert "Usage: chained [OPTIONS] [COMMAND1] [ARGS]... [COMMAND2 [ARGS]...]..." in (
+        result.output
+    )
+
+    @click.group(default_command="a", subcommand_metavar="ACTION")
+    def custom():
+        pass
+
+    result = CliRunner().invoke(custom, ["--help"])
+    assert "Usage: custom [OPTIONS] ACTION" in result.output
+</tests_py>

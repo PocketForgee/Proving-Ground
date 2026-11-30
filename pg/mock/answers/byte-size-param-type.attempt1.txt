@@ -1,0 +1,215 @@
+<instruction_md>
+# Add a `ByteSize` parameter type
+
+Tools that deal with caches, uploads or memory limits take sizes such as `--max-upload 10MB` or `--cache 1.5GiB`. Today every Click user parses these by hand, usually with subtle unit bugs. Add a built-in parameter type that converts human-readable sizes into a number of bytes.
+
+## Requirements
+
+- **R1.** Expose a new parameter type `click.ByteSize` (importable as `from click import ByteSize`). Its `name` is `"size"` and `repr(ByteSize())` is `"ByteSize"`.
+- **R2.** It converts a string `<number><unit>` into an `int` number of bytes. `<number>` is an unsigned integer or a decimal with digits on both sides of the point (`10`, `1.5`). `<unit>` is matched case-insensitively and may be separated from the number by spaces. Surrounding whitespace is ignored.
+- **R3.** Supported units: no unit or `B` = 1 byte; decimal units `KB`, `MB`, `GB`, `TB` are powers of 1000; binary units `KiB`, `MiB`, `GiB`, `TiB` are powers of 1024. Examples: `"512"` is `512`, `"10KB"` is `10000`, `"1.5 MiB"` is `1572864`, `"2gb"` is `2000000000`. Decimal arithmetic is exact (`"0.1MB"` is `100000`).
+- **R4.** If the value is already a non-negative `int` (not a `bool`), it is returned unchanged, so `default=1024` works.
+- **R5.** Any other value is rejected as a bad parameter with the message `'<value>' is not a valid byte size.` (the original value in `repr` form). On the command line this is a usage error with exit code 2. This includes the empty string, negative numbers, unknown units (`"10XB"`), numbers without digits before the point (`".5MB"`), malformed numbers (`"1.2.3"`) and sizes that are not a whole number of bytes (`"1.5B"`).
+- **R6.** In help output, an option using this type shows the metavar `SIZE`.
+
+Do not change the behaviour of any existing parameter type.
+</instruction_md>
+<edit file="src/click/__init__.py">
+<search>
+from .types import BOOL as BOOL
+from .types import Choice as Choice
+</search>
+<replace>
+from .types import BOOL as BOOL
+from .types import ByteSize as ByteSize
+from .types import Choice as Choice
+</replace>
+</edit>
+<edit file="src/click/types.py">
+<search>
+import enum
+import os
+import stat
+</search>
+<replace>
+import enum
+import os
+import re
+import stat
+</replace>
+</edit>
+<edit file="src/click/types.py">
+<search>
+from datetime import datetime
+from gettext import gettext as _
+</search>
+<replace>
+from datetime import datetime
+from decimal import Decimal
+from gettext import gettext as _
+</replace>
+</edit>
+<edit file="src/click/types.py">
+<search>
+    def __repr__(self) -> str:
+        return "DateTime"
+</search>
+<replace>
+    def __repr__(self) -> str:
+        return "DateTime"
+
+
+class ByteSize(ParamType[int]):
+    """The ByteSize type converts sizes like ``"10MB"`` or ``"1.5GiB"``
+    into an ``int`` number of bytes.
+
+    Decimal units (``KB``, ``MB``, ``GB``, ``TB``) are powers of 1000,
+    binary units (``KiB``, ``MiB``, ``GiB``, ``TiB``) are powers of 1024.
+    Units are case-insensitive. A bare number is a number of bytes.
+    """
+
+    name = "size"
+
+    _units = {
+        "": 1,
+        "b": 1,
+        "kb": 1000,
+        "mb": 1000**2,
+        "gb": 1000**3,
+        "tb": 1000**4,
+        "kib": 1024,
+        "mib": 1024**2,
+        "gib": 1024**3,
+        "tib": 1024**4,
+    }
+    _pattern = re.compile(r"([0-9]+(?:\.[0-9]+)?)\s*([a-z]*)")
+
+    def get_metavar(self, param: Parameter, ctx: Context) -> str:
+        return "SIZE"
+
+    def convert(
+        self, value: t.Any, param: Parameter | None, ctx: Context | None
+    ) -> int:
+        if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+            return value
+
+        match = self._pattern.fullmatch(str(value).strip().lower())
+
+        if match is not None and match.group(2) in self._units:
+            size = Decimal(match.group(1)) * self._units[match.group(2)]
+
+            if size == size.to_integral_value():
+                return int(size)
+
+        self.fail(
+            _("{value!r} is not a valid byte size.").format(value=value), param, ctx
+        )
+
+    def __repr__(self) -> str:
+        return "ByteSize"
+</replace>
+</edit>
+<tests_py>
+import pytest
+
+import click
+from click.testing import CliRunner
+
+
+def _cli():
+    @click.command()
+    @click.option("--size", type=click.ByteSize(), default=1024, show_default=True)
+    def cli(size):
+        click.echo(repr(size))
+
+    return cli
+
+
+def _run(*args):
+    return CliRunner().invoke(_cli(), list(args))
+
+
+def test_r1_public_type():
+    from click import ByteSize
+
+    assert ByteSize is click.ByteSize
+    assert issubclass(ByteSize, click.ParamType)
+    assert ByteSize().name == "size"
+    assert repr(ByteSize()) == "ByteSize"
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("10", 10),
+        ("1.5KB", 1500),
+        (" 2gb ", 2_000_000_000),
+        ("3 MB", 3_000_000),
+        ("1.5 MiB", 1_572_864),
+        ("0.1MB", 100_000),
+    ],
+)
+def test_r2_number_and_unit(raw, expected):
+    assert click.ByteSize().convert(raw, None, None) == expected
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("512", 512),
+        ("7B", 7),
+        ("10KB", 10_000),
+        ("4kib", 4096),
+        ("1TB", 10**12),
+        ("1TiB", 1024**4),
+        ("2GiB", 2 * 1024**3),
+        ("3mib", 3 * 1024**2),
+    ],
+)
+def test_r3_units(raw, expected):
+    value = click.ByteSize().convert(raw, None, None)
+    assert value == expected
+    assert type(value) is int
+
+
+def test_r3_on_command_line():
+    result = _run("--size", "1.5 MiB")
+    assert result.exit_code == 0, result.output
+    assert result.output == "1572864\n"
+
+
+def test_r4_int_passthrough_and_default():
+    assert click.ByteSize().convert(4096, None, None) == 4096
+    assert click.ByteSize().convert(0, None, None) == 0
+    result = _run()
+    assert result.exit_code == 0, result.output
+    assert result.output == "1024\n"
+
+
+@pytest.mark.parametrize(
+    "raw", ["", "-5", "-1KB", "10XB", ".5MB", "1.2.3", "1.5B", "abc", "MB", "1 0KB"]
+)
+def test_r5_invalid_values(raw):
+    with pytest.raises(click.BadParameter) as exc:
+        click.ByteSize().convert(raw, None, None)
+    assert exc.value.message == f"{raw!r} is not a valid byte size."
+
+
+def test_r5_bool_and_negative_int_rejected():
+    with pytest.raises(click.BadParameter):
+        click.ByteSize().convert(True, None, None)
+    with pytest.raises(click.BadParameter):
+        click.ByteSize().convert(-1, None, None)
+
+
+def test_r5_usage_error_exit_code():
+    result = _run("--size", "12parsecs")
+    assert result.exit_code == 2
+    assert "'12parsecs' is not a valid byte size." in result.output
+
+
+def test_r6_help_metavar():
+    result = _run("--help")
+    assert result.exit_code == 0
+    assert "--size SIZE" in result.output
+</tests_py>

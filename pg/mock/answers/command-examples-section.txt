@@ -1,0 +1,198 @@
+<instruction_md>
+# Show usage examples in command help
+
+Good CLI help pages (git, kubectl, gh) end with a few copy-pasteable examples. In Click, authors cram examples into the epilog, where they are re-wrapped and lose the command name. Add first-class usage examples that Click renders in a consistent "Examples" section.
+
+## Requirements
+
+- **R1.** `click.Command` and `click.Group` (and so the `@click.command`, `@click.group` and `@group.command` decorators) accept a new keyword argument `examples`. It is a sequence whose items are either a string of example arguments, or a `(arguments, description)` tuple. The value is stored as the attribute `command.examples`, always a `list`. The default is an empty list.
+- **R2.** When a command has examples, its help page contains a section with the heading `Examples:`. The section comes after the options (and, for groups, after the commands list) and before the epilog. If the command has no examples, no such section is shown and the help page is unchanged.
+- **R3.** Each example is shown on its own line, indented by two spaces, as `$ ` followed by the full command path (as in the usage line, for example `cli sub`), a space, and the example arguments. If the arguments string is empty, the line is just `$ ` and the command path, with no trailing space. The arguments are written as given and are never re-wrapped.
+- **R4.** For a `(arguments, description)` tuple, the description is shown on the lines after the example, indented by four spaces and wrapped to the help width like other help text.
+- **R5.** Examples are shown in the order they were given.
+
+Do not change the help output of commands without examples.
+</instruction_md>
+<edit file="src/click/core.py">
+<search>
+        hidden: bool = False,
+        deprecated: bool | str = False,
+    ) -> None:
+        #: the name the command thinks it has.  Upon registering a command
+</search>
+<replace>
+        hidden: bool = False,
+        deprecated: bool | str = False,
+        examples: cabc.Sequence[str | tuple[str, str]] | None = None,
+    ) -> None:
+        #: the name the command thinks it has.  Upon registering a command
+</replace>
+</edit>
+<edit file="src/click/core.py">
+<search>
+        self.no_args_is_help = no_args_is_help
+        self.hidden = hidden
+        self.deprecated = deprecated
+
+    def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+</search>
+<replace>
+        self.no_args_is_help = no_args_is_help
+        self.hidden = hidden
+        self.deprecated = deprecated
+        #: Usage examples shown in the help page, as argument strings or
+        #: ``(arguments, description)`` tuples.
+        self.examples: list[str | tuple[str, str]] = list(examples or ())
+
+    def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+</replace>
+</edit>
+<edit file="src/click/core.py">
+<search>
+        self.format_options(ctx, formatter)
+        self.format_epilog(ctx, formatter)
+</search>
+<replace>
+        self.format_options(ctx, formatter)
+        self.format_examples(ctx, formatter)
+        self.format_epilog(ctx, formatter)
+</replace>
+</edit>
+<edit file="src/click/core.py">
+<search>
+    def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:
+        """Writes the epilog into the formatter if it exists."""
+</search>
+<replace>
+    def format_examples(self, ctx: Context, formatter: HelpFormatter) -> None:
+        """Writes the usage examples into the formatter if there are any."""
+        if not self.examples:
+            return
+
+        with formatter.section(_("Examples")):
+            for example in self.examples:
+                if isinstance(example, str):
+                    args, description = example, None
+                else:
+                    args, description = example
+
+                line = f"{ctx.command_path} {args}".rstrip()
+                formatter.write(f"{' ' * formatter.current_indent}$ {line}\n")
+
+                if description:
+                    with formatter.indentation():
+                        formatter.write_text(description)
+
+    def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:
+        """Writes the epilog into the formatter if it exists."""
+</replace>
+</edit>
+<tests_py>
+import click
+from click.testing import CliRunner
+
+
+def _hello(**kwargs):
+    @click.command(**kwargs)
+    @click.option("--name")
+    @click.option("--shout", is_flag=True)
+    def hello(name, shout):
+        pass
+
+    return hello
+
+
+def _help(cmd, args=("--help",)):
+    result = CliRunner().invoke(cmd, list(args))
+    assert result.exit_code == 0, result.output
+    return result.output
+
+
+def test_r1_attribute_is_list():
+    cmd = click.Command("x", examples=("a", ("b", "desc")))
+    assert cmd.examples == ["a", ("b", "desc")]
+    assert click.Command("x").examples == []
+    assert click.Group("g", examples=["--v"]).examples == ["--v"]
+
+
+def test_r1_decorators_accept_examples():
+    @click.group(examples=["sub"])
+    def cli():
+        pass
+
+    @cli.command(examples=[("--n 1", "One.")])
+    def sub(n=None):
+        pass
+
+    assert cli.examples == ["sub"]
+    assert sub.examples == [("--n 1", "One.")]
+
+
+def test_r2_section_position():
+    out = _help(_hello(examples=["--name Bob"], epilog="See the docs."))
+    assert "Examples:\n" in out
+    assert out.index("Options:") < out.index("Examples:") < out.index("See the docs.")
+
+
+def test_r2_group_section_after_commands():
+    @click.group(examples=["sync --dry-run"])
+    def cli():
+        pass
+
+    @cli.command()
+    def sync():
+        pass
+
+    out = _help(cli)
+    assert out.index("Commands:") < out.index("Examples:")
+    assert out.endswith("Examples:\n  $ cli sync --dry-run\n")
+
+
+def test_r2_no_examples_no_section():
+    assert "Examples" not in _help(_hello())
+    assert "Examples" not in _help(_hello(examples=[]))
+
+
+def test_r3_exact_lines_and_command_path():
+    out = _help(_hello(examples=["--name Bob", ""]))
+    assert out.endswith("Examples:\n  $ hello --name Bob\n  $ hello\n")
+
+
+def test_r3_subcommand_uses_full_path():
+    @click.group()
+    def cli():
+        pass
+
+    @cli.command(examples=["--force a b"])
+    def rm():
+        pass
+
+    out = _help(cli, ["rm", "--help"])
+    assert "\n  $ cli rm --force a b\n" in out
+
+
+def test_r3_long_arguments_not_wrapped():
+    args = " ".join(f"--name n{i}" for i in range(20))
+    out = _help(_hello(examples=[args]))
+    assert f"\n  $ hello {args}\n" in out
+
+
+def test_r4_description_indented_and_wrapped():
+    desc = "Greet a person loudly. " * 8
+    out = _help(_hello(examples=[("--name Ann --shout", desc.strip())]))
+    block = out.split("Examples:\n", 1)[1].splitlines()
+    assert block[0] == "  $ hello --name Ann --shout"
+    assert len(block) > 2
+    for line in block[1:]:
+        assert line.startswith("    ") and not line.startswith("     ")
+        assert len(line) <= 80
+    assert " ".join(l.strip() for l in block[1:]) == desc.strip()
+
+
+def test_r5_order_preserved():
+    out = _help(_hello(examples=["--name b", ("--name a", "First."), "--name c"]))
+    assert out.endswith(
+        "Examples:\n  $ hello --name b\n  $ hello --name a\n    First.\n"
+        "  $ hello --name c\n"
+    )
+</tests_py>
