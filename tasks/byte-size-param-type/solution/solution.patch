@@ -1,0 +1,84 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..2399bb3 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -54,6 +54,7 @@ from .termui import secho as secho
+ from .termui import style as style
+ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
++from .types import ByteSize as ByteSize
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
+ from .types import File as File
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..327e872 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,6 +4,7 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+@@ -590,6 +591,59 @@ class DateTime(ParamType[datetime]):
+         return "DateTime"
+ 
+ 
++class ByteSize(ParamType[int]):
++    """The ByteSize type converts sizes like ``"10MB"`` or ``"1.5GiB"``
++    into an ``int`` number of bytes.
++
++    Decimal units (``KB``, ``MB``, ``GB``, ``TB``) are powers of 1000,
++    binary units (``KiB``, ``MiB``, ``GiB``, ``TiB``) are powers of 1024.
++    Units are case-insensitive. A bare number is a number of bytes.
++    """
++
++    name = "size"
++
++    _units = {
++        "": 1,
++        "b": 1,
++        "kb": 1000,
++        "mb": 1000**2,
++        "gb": 1000**3,
++        "tb": 1000**4,
++        "kib": 1024,
++        "mib": 1024**2,
++        "gib": 1024**3,
++        "tib": 1024**4,
++    }
++    _pattern = re.compile(r"([0-9]+(?:\.[0-9]+)?)\s*([a-z]*)")
++
++    def get_metavar(self, param: Parameter, ctx: Context) -> str:
++        return "SIZE"
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> int:
++        if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
++            return value
++
++        # Imported here: Click keeps its import time light (see test_imports.py).
++        from decimal import Decimal
++
++        match = self._pattern.fullmatch(str(value).strip().lower())
++
++        if match is not None and match.group(2) in self._units:
++            size = Decimal(match.group(1)) * self._units[match.group(2)]
++
++            if size == size.to_integral_value():
++                return int(size)
++
++        self.fail(
++            _("{value!r} is not a valid byte size.").format(value=value), param, ctx
++        )
++
++    def __repr__(self) -> str:
++        return "ByteSize"
++
++
+ class _NumberParamTypeBase(
+     ParamType[_ValueT_co], t.Generic[_ValueT_contra, _ValueT_co]
+ ):

@@ -1,0 +1,12 @@
+[
+ "tests/test_pg_option_conflicts_with.py::test_r1_attribute_normalised_to_tuple",
+ "tests/test_pg_option_conflicts_with.py::test_r1_decorator_passes_keyword",
+ "tests/test_pg_option_conflicts_with.py::test_r2_conflict_declared_on_one_side_only",
+ "tests/test_pg_option_conflicts_with.py::test_r2_conflict_is_usage_error_any_order[args0]",
+ "tests/test_pg_option_conflicts_with.py::test_r2_conflict_is_usage_error_any_order[args1]",
+ "tests/test_pg_option_conflicts_with.py::test_r2_conflict_is_usage_error_any_order[args2]",
+ "tests/test_pg_option_conflicts_with.py::test_r3_default_map_does_not_conflict",
+ "tests/test_pg_option_conflicts_with.py::test_r3_environment_variable_counts_as_explicit",
+ "tests/test_pg_option_conflicts_with.py::test_r3_single_option_and_defaults_are_fine",
+ "tests/test_pg_option_conflicts_with.py::test_r4_first_conflict_in_declaration_order"
+]
