@@ -1,0 +1,55 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..ee7a6a9 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1115,6 +1115,7 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+         allow_dash: bool = False,
+         path_type: type[_PathT_co] | None = None,
+         executable: bool = False,
++        allowed_extensions: cabc.Sequence[str] | None = None,
+     ) -> None:
+         self.exists = exists
+         self.file_okay = file_okay
+@@ -1125,6 +1126,16 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+         self.resolve_path = resolve_path
+         self.allow_dash = allow_dash
+         self.type: type[_PathT_co] | None = path_type
++        self.allowed_extensions: tuple[str, ...] | None = None
++
++        if allowed_extensions is not None:
++            for ext in allowed_extensions:
++                if not ext.startswith("."):
++                    raise ValueError(
++                        f"Path extensions must start with '.': {ext!r}."
++                    )
++
++            self.allowed_extensions = tuple(allowed_extensions)
+ 
+         if self.file_okay and not self.dir_okay:
+             self.name = _("file")
+@@ -1170,6 +1181,25 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+         is_dash = self.file_okay and self.allow_dash and rv == dash
+ 
+         if not is_dash:
++            if self.allowed_extensions is not None:
++                file_name = os.path.basename(os.fsdecode(value)).lower()
++
++                if not file_name.endswith(
++                    tuple(ext.lower() for ext in self.allowed_extensions)
++                ):
++                    self.fail(
++                        _(
++                            "{name} {filename!r} does not have an allowed"
++                            " extension ({extensions})."
++                        ).format(
++                            name=self.name.title(),
++                            filename=format_filename(value),
++                            extensions=", ".join(self.allowed_extensions),
++                        ),
++                        param,
++                        ctx,
++                    )
++
+             if self.resolve_path:
+                 rv = os.path.realpath(rv)
+ 

@@ -1,0 +1,11 @@
+[
+ "tests/test_pg_group_default_command.py::test_r1_attribute",
+ "tests/test_pg_group_default_command.py::test_r2_chain_mode",
+ "tests/test_pg_group_default_command.py::test_r2_default_runs_with_group_options",
+ "tests/test_pg_group_default_command.py::test_r3_explicit_no_args_is_help",
+ "tests/test_pg_group_default_command.py::test_r3_no_args_runs_default",
+ "tests/test_pg_group_default_command.py::test_r4_unknown_default_command",
+ "tests/test_pg_group_default_command.py::test_r5_explicit_subcommand_unchanged",
+ "tests/test_pg_group_default_command.py::test_r5_precedence_over_invoke_without_command",
+ "tests/test_pg_group_default_command.py::test_r6_usage_metavar"
+]

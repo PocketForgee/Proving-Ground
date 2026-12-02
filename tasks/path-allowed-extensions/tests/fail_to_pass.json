@@ -1,0 +1,18 @@
+[
+ "tests/test_pg_path_allowed_extensions.py::test_r1_attribute",
+ "tests/test_pg_path_allowed_extensions.py::test_r2_extension_must_start_with_dot[json]",
+ "tests/test_pg_path_allowed_extensions.py::test_r2_extension_must_start_with_dot[yaml]",
+ "tests/test_pg_path_allowed_extensions.py::test_r3_allowed_case_insensitive[CONF.JSON]",
+ "tests/test_pg_path_allowed_extensions.py::test_r3_allowed_case_insensitive[backup.TAR.GZ]",
+ "tests/test_pg_path_allowed_extensions.py::test_r3_allowed_case_insensitive[conf.json]",
+ "tests/test_pg_path_allowed_extensions.py::test_r3_allowed_case_insensitive[dir/sub/settings.Yaml]",
+ "tests/test_pg_path_allowed_extensions.py::test_r3_checked_before_exists",
+ "tests/test_pg_path_allowed_extensions.py::test_r3_existing_file_still_checked",
+ "tests/test_pg_path_allowed_extensions.py::test_r3_pathlib_value",
+ "tests/test_pg_path_allowed_extensions.py::test_r4_message[kwargs0-Path]",
+ "tests/test_pg_path_allowed_extensions.py::test_r4_message[kwargs1-File]",
+ "tests/test_pg_path_allowed_extensions.py::test_r4_message[kwargs2-Directory]",
+ "tests/test_pg_path_allowed_extensions.py::test_r4_name_without_extension_rejected",
+ "tests/test_pg_path_allowed_extensions.py::test_r4_usage_error_exit_code",
+ "tests/test_pg_path_allowed_extensions.py::test_r5_dash_is_exempt"
+]
