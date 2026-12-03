@@ -1,0 +1,598 @@
+{
+  "llm_backend": "mock",
+  "ideas": [
+    {
+      "slug": "byte-size-param-type",
+      "title": "Add a ByteSize parameter type",
+      "axis": "new-input-parsing",
+      "summary": "Users can declare type=click.ByteSize() and receive an int number of bytes from inputs like '10MB' or '1.5GiB'. Decimal units are powers of 1000, binary units powers of 1024; invalid sizes are usage errors.",
+      "primary_module": "src/click/types.py",
+      "files": [
+        "src/click/types.py",
+        "src/click/__init__.py"
+      ],
+      "new_names": [
+        "ByteSize"
+      ],
+      "why_realistic": "Size flags such as --max-upload are common and hand-parsed today."
+    },
+    {
+      "slug": "option-conflicts-with",
+      "title": "Declare mutually exclusive options with conflicts_with",
+      "axis": "cross-parameter-rules",
+      "summary": "click.option gains conflicts_with=[names]. If an option and a named option are both given explicitly (command line or env var) the command fails with a usage error naming both flags; defaults never conflict.",
+      "primary_module": "src/click/core.py",
+      "files": [
+        "src/click/core.py"
+      ],
+      "new_names": [
+        "conflicts_with"
+      ],
+      "why_realistic": "Mutually exclusive options are one of the most requested Click features."
+    },
+    {
+      "slug": "command-examples-section",
+      "title": "Show usage examples in command help",
+      "axis": "output-rendering",
+      "summary": "Commands accept examples=[args or (args, description)]. Help gets an Examples: section after options and before the epilog, each line '$ <command path> <args>' with an optional indented description.",
+      "primary_module": "src/click/core.py",
+      "files": [
+        "src/click/core.py"
+      ],
+      "new_names": [
+        "format_examples"
+      ],
+      "why_realistic": "git, kubectl and gh all end their help with examples."
+    },
+    {
+      "slug": "path-allowed-extensions",
+      "title": "Restrict click.Path to allowed file extensions",
+      "axis": "existing-behaviour-change",
+      "summary": "click.Path gains allowed_extensions=('.json', ...). Values whose file name does not end with an allowed extension (case-insensitive) are rejected before other checks; '-' with allow_dash is exempt.",
+      "primary_module": "src/click/types.py",
+      "files": [
+        "src/click/types.py"
+      ],
+      "new_names": [
+        "allowed_extensions"
+      ],
+      "why_realistic": "Config and data file options usually accept only some formats."
+    },
+    {
+      "slug": "group-default-command",
+      "title": "Let a group run a default subcommand",
+      "axis": "command-lifecycle",
+      "summary": "click.group gains default_command='name'. Invoking the group without a subcommand runs that subcommand after the group callback; no_args_is_help defaults to False and the usage line marks the command as optional.",
+      "primary_module": "src/click/core.py",
+      "files": [
+        "src/click/core.py"
+      ],
+      "new_names": [
+        "default_command"
+      ],
+      "why_realistic": "Mirrors 'git stash' meaning 'git stash push'."
+    },
+    {
+      "slug": "enum-choice-param-type",
+      "title": "Add an EnumChoice parameter type",
+      "axis": "new-input-parsing",
+      "summary": "A new click.EnumChoice(MyEnum) type lets users pick an Enum member by name and returns the member.",
+      "primary_module": "src/click/types.py",
+      "files": [
+        "src/click/types.py",
+        "src/click/__init__.py"
+      ],
+      "new_names": [
+        "EnumChoice"
+      ],
+      "why_realistic": "Enums are a common way to model fixed choices."
+    },
+    {
+      "slug": "option-deprecation-flag",
+      "title": "Mark options as deprecated",
+      "axis": "output-rendering",
+      "summary": "Options accept deprecated=True or a message; help shows a DEPRECATED label and using the option prints a warning.",
+      "primary_module": "src/click/core.py",
+      "files": [
+        "src/click/core.py"
+      ],
+      "new_names": [
+        "deprecated_message"
+      ],
+      "why_realistic": "CLIs need to phase options out gracefully."
+    },
+    {
+      "slug": "case-insensitive-options",
+      "title": "Case-insensitive option and command names",
+      "axis": "command-lifecycle",
+      "summary": "A context setting lets users type --NAME or SYNC for --name and sync by normalising tokens before lookup.",
+      "primary_module": "src/click/core.py",
+      "files": [
+        "src/click/core.py"
+      ],
+      "new_names": [
+        "ignore_case"
+      ],
+      "why_realistic": "Windows users often type commands in mixed case."
+    },
+    {
+      "slug": "option-show-envvar-help",
+      "title": "Show the environment variable of an option in help",
+      "axis": "output-rendering",
+      "summary": "An option flag show_envvar=True appends '[env var: NAME]' to the option's help line.",
+      "primary_module": "src/click/core.py",
+      "files": [
+        "src/click/core.py"
+      ],
+      "new_names": [
+        "show_envvar"
+      ],
+      "why_realistic": "Users need to discover environment variable names."
+    }
+  ],
+  "rejected": [
+    {
+      "slug": "enum-choice-param-type",
+      "title": "Add an EnumChoice parameter type",
+      "axis": "new-input-parsing",
+      "summary": "A new click.EnumChoice(MyEnum) type lets users pick an Enum member by name and returns the member.",
+      "primary_module": "src/click/types.py",
+      "files": [
+        "src/click/types.py",
+        "src/click/__init__.py"
+      ],
+      "new_names": [
+        "EnumChoice"
+      ],
+      "why_realistic": "Enums are a common way to model fixed choices.",
+      "reject": "already provided: CHANGES.md: `Choice` is now generic and supports any iterable value. This allows you to use enums and other non-`str` values. {pr}`2796`"
+    },
+    {
+      "slug": "option-deprecation-flag",
+      "title": "Mark options as deprecated",
+      "axis": "output-rendering",
+      "summary": "Options accept deprecated=True or a message; help shows a DEPRECATED label and using the option prints a warning.",
+      "primary_module": "src/click/core.py",
+      "files": [
+        "src/click/core.py"
+      ],
+      "new_names": [
+        "deprecated_message"
+      ],
+      "why_realistic": "CLIs need to phase options out gracefully.",
+      "reject": "already provided: CHANGES.md: `deprecated: bool | str` can now be used on options and arguments. {issue}`2263` {pr}`2271`"
+    },
+    {
+      "slug": "case-insensitive-options",
+      "title": "Case-insensitive option and command names",
+      "axis": "command-lifecycle",
+      "summary": "A context setting lets users type --NAME or SYNC for --name and sync by normalising tokens before lookup.",
+      "primary_module": "src/click/core.py",
+      "files": [
+        "src/click/core.py"
+      ],
+      "new_names": [
+        "ignore_case"
+      ],
+      "why_realistic": "Windows users often type commands in mixed case.",
+      "reject": "already provided: API map: Context(token_normalize_func=...) normalises option and command names, e.g. str.lower"
+    },
+    {
+      "slug": "option-show-envvar-help",
+      "title": "Show the environment variable of an option in help",
+      "axis": "output-rendering",
+      "summary": "An option flag show_envvar=True appends '[env var: NAME]' to the option's help line.",
+      "primary_module": "src/click/core.py",
+      "files": [
+        "src/click/core.py"
+      ],
+      "new_names": [
+        "show_envvar"
+      ],
+      "why_realistic": "Users need to discover environment variable names.",
+      "reject": "already exists: ['show_envvar@HEAD']"
+    }
+  ],
+  "builds": [
+    {
+      "slug": "byte-size-param-type",
+      "ok": true,
+      "attempts": 2,
+      "history": [
+        {
+          "attempt": 1,
+          "model": "mock/scripted-fixtures",
+          "problems": [
+            "regression broken by solution: tests/test_imports.py::test_light_imports"
+          ]
+        },
+        {
+          "attempt": 2,
+          "model": "mock/scripted-fixtures",
+          "problems": []
+        }
+      ],
+      "task": "byte-size-param-type",
+      "f2p": 30,
+      "p2p": 2434,
+      "problems": [],
+      "seconds": 51
+    },
+    {
+      "slug": "option-conflicts-with",
+      "ok": true,
+      "attempts": 1,
+      "history": [
+        {
+          "attempt": 1,
+          "model": "mock/scripted-fixtures",
+          "problems": []
+        }
+      ],
+      "task": "option-conflicts-with",
+      "f2p": 10,
+      "p2p": 2434,
+      "problems": [],
+      "seconds": 28
+    },
+    {
+      "slug": "command-examples-section",
+      "ok": true,
+      "attempts": 1,
+      "history": [
+        {
+          "attempt": 1,
+          "model": "mock/scripted-fixtures",
+          "problems": []
+        }
+      ],
+      "task": "command-examples-section",
+      "f2p": 10,
+      "p2p": 2434,
+      "problems": [],
+      "seconds": 24
+    },
+    {
+      "slug": "path-allowed-extensions",
+      "ok": true,
+      "attempts": 2,
+      "history": [
+        {
+          "attempt": 1,
+          "model": "mock/scripted-fixtures",
+          "problems": [
+            "feature test fails with solution: tests/test_pg_path_allowed_extensions.py::test_r3_allowed_case_insensitive[CONF.JSON]",
+            "feature test fails with solution: tests/test_pg_path_allowed_extensions.py::test_r3_allowed_case_insensitive[backup.TAR.GZ]",
+            "feature test fails with solution: tests/test_pg_path_allowed_extensions.py::test_r3_allowed_case_insensitive[dir/sub/settings.Yaml]"
+          ]
+        },
+        {
+          "attempt": 2,
+          "model": "mock/scripted-fixtures",
+          "problems": []
+        }
+      ],
+      "task": "path-allowed-extensions",
+      "f2p": 16,
+      "p2p": 2435,
+      "problems": [],
+      "seconds": 41
+    },
+    {
+      "slug": "group-default-command",
+      "ok": true,
+      "attempts": 1,
+      "history": [
+        {
+          "attempt": 1,
+          "model": "mock/scripted-fixtures",
+          "problems": []
+        }
+      ],
+      "task": "group-default-command",
+      "f2p": 9,
+      "p2p": 2434,
+      "problems": [],
+      "seconds": 22
+    }
+  ],
+  "harbor": [
+    {
+      "task": "byte-size-param-type",
+      "lint_ok": true,
+      "lint": "",
+      "nop": {
+        "reward": 0.0,
+        "expected": 0.0,
+        "ok": true,
+        "grading": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "passed": 0,
+            "total": 30
+          },
+          "pass_to_pass": {
+            "broken": 0,
+            "total": 2434
+          },
+          "f2p_failed": [
+            "tests/test_pg_byte_size_param_type.py::test_r1_public_type",
+            "tests/test_pg_byte_size_param_type.py::test_r2_number_and_unit[ 2gb -2000000000]",
+            "tests/test_pg_byte_size_param_type.py::test_r2_number_and_unit[0.1MB-100000]",
+            "tests/test_pg_byte_size_param_type.py::test_r2_number_and_unit[1.5 MiB-1572864]",
+            "tests/test_pg_byte_size_param_type.py::test_r2_number_and_unit[1.5KB-1500]",
+            "tests/test_pg_byte_size_param_type.py::test_r2_number_and_unit[10-10]",
+            "tests/test_pg_byte_size_param_type.py::test_r2_number_and_unit[3 MB-3000000]",
+            "tests/test_pg_byte_size_param_type.py::test_r3_on_command_line",
+            "tests/test_pg_byte_size_param_type.py::test_r3_units[10KB-10000]",
+            "tests/test_pg_byte_size_param_type.py::test_r3_units[1TB-1000000000000]",
+            "tests/test_pg_byte_size_param_type.py::test_r3_units[1TiB-1099511627776]",
+            "tests/test_pg_byte_size_param_type.py::test_r3_units[2GiB-2147483648]",
+            "tests/test_pg_byte_size_param_type.py::test_r3_units[3mib-3145728]",
+            "tests/test_pg_byte_size_param_type.py::test_r3_units[4kib-4096]",
+            "tests/test_pg_byte_size_param_type.py::test_r3_units[512-512]",
+            "tests/test_pg_byte_size_param_type.py::test_r3_units[7B-7]",
+            "tests/test_pg_byte_size_param_type.py::test_r4_int_passthrough_and_default",
+            "tests/test_pg_byte_size_param_type.py::test_r5_bool_and_negative_int_rejected",
+            "tests/test_pg_byte_size_param_type.py::test_r5_invalid_values[-1KB]",
+            "tests/test_pg_byte_size_param_type.py::test_r5_invalid_values[-5]",
+            "tests/test_pg_byte_size_param_type.py::test_r5_invalid_values[.5MB]",
+            "tests/test_pg_byte_size_param_type.py::test_r5_invalid_values[1 0KB]",
+            "tests/test_pg_byte_size_param_type.py::test_r5_invalid_values[1.2.3]",
+            "tests/test_pg_byte_size_param_type.py::test_r5_invalid_values[1.5B]",
+            "tests/test_pg_byte_size_param_type.py::test_r5_invalid_values[10XB]",
+            "tests/test_pg_byte_size_param_type.py::test_r5_invalid_values[MB]",
+            "tests/test_pg_byte_size_param_type.py::test_r5_invalid_values[]",
+            "tests/test_pg_byte_size_param_type.py::test_r5_invalid_values[abc]",
+            "tests/test_pg_byte_size_param_type.py::test_r5_usage_error_exit_code",
+            "tests/test_pg_byte_size_param_type.py::test_r6_help_metavar"
+          ],
+          "p2p_broken": []
+        }
+      },
+      "oracle": {
+        "reward": 1.0,
+        "expected": 1.0,
+        "ok": true,
+        "grading": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "passed": 30,
+            "total": 30
+          },
+          "pass_to_pass": {
+            "broken": 0,
+            "total": 2434
+          },
+          "f2p_failed": [],
+          "p2p_broken": []
+        }
+      },
+      "ok": true
+    },
+    {
+      "task": "option-conflicts-with",
+      "lint_ok": true,
+      "lint": "",
+      "nop": {
+        "reward": 0.0,
+        "expected": 0.0,
+        "ok": true,
+        "grading": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "passed": 0,
+            "total": 10
+          },
+          "pass_to_pass": {
+            "broken": 0,
+            "total": 2434
+          },
+          "f2p_failed": [
+            "tests/test_pg_option_conflicts_with.py::test_r1_attribute_normalised_to_tuple",
+            "tests/test_pg_option_conflicts_with.py::test_r1_decorator_passes_keyword",
+            "tests/test_pg_option_conflicts_with.py::test_r2_conflict_declared_on_one_side_only",
+            "tests/test_pg_option_conflicts_with.py::test_r2_conflict_is_usage_error_any_order[args0]",
+            "tests/test_pg_option_conflicts_with.py::test_r2_conflict_is_usage_error_any_order[args1]",
+            "tests/test_pg_option_conflicts_with.py::test_r2_conflict_is_usage_error_any_order[args2]",
+            "tests/test_pg_option_conflicts_with.py::test_r3_default_map_does_not_conflict",
+            "tests/test_pg_option_conflicts_with.py::test_r3_environment_variable_counts_as_explicit",
+            "tests/test_pg_option_conflicts_with.py::test_r3_single_option_and_defaults_are_fine",
+            "tests/test_pg_option_conflicts_with.py::test_r4_first_conflict_in_declaration_order"
+          ],
+          "p2p_broken": []
+        }
+      },
+      "oracle": {
+        "reward": 1.0,
+        "expected": 1.0,
+        "ok": true,
+        "grading": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "passed": 10,
+            "total": 10
+          },
+          "pass_to_pass": {
+            "broken": 0,
+            "total": 2434
+          },
+          "f2p_failed": [],
+          "p2p_broken": []
+        }
+      },
+      "ok": true
+    },
+    {
+      "task": "command-examples-section",
+      "lint_ok": true,
+      "lint": "",
+      "nop": {
+        "reward": 0.0,
+        "expected": 0.0,
+        "ok": true,
+        "grading": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "passed": 0,
+            "total": 10
+          },
+          "pass_to_pass": {
+            "broken": 0,
+            "total": 2434
+          },
+          "f2p_failed": [
+            "tests/test_pg_command_examples_section.py::test_r1_attribute_is_list",
+            "tests/test_pg_command_examples_section.py::test_r1_decorators_accept_examples",
+            "tests/test_pg_command_examples_section.py::test_r2_group_section_after_commands",
+            "tests/test_pg_command_examples_section.py::test_r2_no_examples_no_section",
+            "tests/test_pg_command_examples_section.py::test_r2_section_position",
+            "tests/test_pg_command_examples_section.py::test_r3_exact_lines_and_command_path",
+            "tests/test_pg_command_examples_section.py::test_r3_long_arguments_not_wrapped",
+            "tests/test_pg_command_examples_section.py::test_r3_subcommand_uses_full_path",
+            "tests/test_pg_command_examples_section.py::test_r4_description_indented_and_wrapped",
+            "tests/test_pg_command_examples_section.py::test_r5_order_preserved"
+          ],
+          "p2p_broken": []
+        }
+      },
+      "oracle": {
+        "reward": 1.0,
+        "expected": 1.0,
+        "ok": true,
+        "grading": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "passed": 10,
+            "total": 10
+          },
+          "pass_to_pass": {
+            "broken": 0,
+            "total": 2434
+          },
+          "f2p_failed": [],
+          "p2p_broken": []
+        }
+      },
+      "ok": true
+    },
+    {
+      "task": "path-allowed-extensions",
+      "lint_ok": true,
+      "lint": "",
+      "nop": {
+        "reward": 0.0,
+        "expected": 0.0,
+        "ok": true,
+        "grading": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "passed": 0,
+            "total": 16
+          },
+          "pass_to_pass": {
+            "broken": 0,
+            "total": 2435
+          },
+          "f2p_failed": [
+            "tests/test_pg_path_allowed_extensions.py::test_r1_attribute",
+            "tests/test_pg_path_allowed_extensions.py::test_r2_extension_must_start_with_dot[json]",
+            "tests/test_pg_path_allowed_extensions.py::test_r2_extension_must_start_with_dot[yaml]",
+            "tests/test_pg_path_allowed_extensions.py::test_r3_allowed_case_insensitive[CONF.JSON]",
+            "tests/test_pg_path_allowed_extensions.py::test_r3_allowed_case_insensitive[backup.TAR.GZ]",
+            "tests/test_pg_path_allowed_extensions.py::test_r3_allowed_case_insensitive[conf.json]",
+            "tests/test_pg_path_allowed_extensions.py::test_r3_allowed_case_insensitive[dir/sub/settings.Yaml]",
+            "tests/test_pg_path_allowed_extensions.py::test_r3_checked_before_exists",
+            "tests/test_pg_path_allowed_extensions.py::test_r3_existing_file_still_checked",
+            "tests/test_pg_path_allowed_extensions.py::test_r3_pathlib_value",
+            "tests/test_pg_path_allowed_extensions.py::test_r4_message[kwargs0-Path]",
+            "tests/test_pg_path_allowed_extensions.py::test_r4_message[kwargs1-File]",
+            "tests/test_pg_path_allowed_extensions.py::test_r4_message[kwargs2-Directory]",
+            "tests/test_pg_path_allowed_extensions.py::test_r4_name_without_extension_rejected",
+            "tests/test_pg_path_allowed_extensions.py::test_r4_usage_error_exit_code",
+            "tests/test_pg_path_allowed_extensions.py::test_r5_dash_is_exempt"
+          ],
+          "p2p_broken": []
+        }
+      },
+      "oracle": {
+        "reward": 1.0,
+        "expected": 1.0,
+        "ok": true,
+        "grading": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "passed": 16,
+            "total": 16
+          },
+          "pass_to_pass": {
+            "broken": 0,
+            "total": 2435
+          },
+          "f2p_failed": [],
+          "p2p_broken": []
+        }
+      },
+      "ok": true
+    },
+    {
+      "task": "group-default-command",
+      "lint_ok": true,
+      "lint": "",
+      "nop": {
+        "reward": 0.0,
+        "expected": 0.0,
+        "ok": true,
+        "grading": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "passed": 0,
+            "total": 9
+          },
+          "pass_to_pass": {
+            "broken": 0,
+            "total": 2434
+          },
+          "f2p_failed": [
+            "tests/test_pg_group_default_command.py::test_r1_attribute",
+            "tests/test_pg_group_default_command.py::test_r2_chain_mode",
+            "tests/test_pg_group_default_command.py::test_r2_default_runs_with_group_options",
+            "tests/test_pg_group_default_command.py::test_r3_explicit_no_args_is_help",
+            "tests/test_pg_group_default_command.py::test_r3_no_args_runs_default",
+            "tests/test_pg_group_default_command.py::test_r4_unknown_default_command",
+            "tests/test_pg_group_default_command.py::test_r5_explicit_subcommand_unchanged",
+            "tests/test_pg_group_default_command.py::test_r5_precedence_over_invoke_without_command",
+            "tests/test_pg_group_default_command.py::test_r6_usage_metavar"
+          ],
+          "p2p_broken": []
+        }
+      },
+      "oracle": {
+        "reward": 1.0,
+        "expected": 1.0,
+        "ok": true,
+        "grading": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "passed": 9,
+            "total": 9
+          },
+          "pass_to_pass": {
+            "broken": 0,
+            "total": 2434
+          },
+          "f2p_failed": [],
+          "p2p_broken": []
+        }
+      },
+      "ok": true
+    }
+  ],
+  "tasks": [
+    "byte-size-param-type",
+    "option-conflicts-with",
+    "command-examples-section",
+    "path-allowed-extensions",
+    "group-default-command"
+  ]
+}

@@ -1,0 +1,120 @@
+{
+    "id": "7a6a8543-36b4-43bf-a0f9-326c8a648bda",
+    "task_name": "proving-ground/path-allowed-extensions",
+    "trial_name": "path-allowed-extensions__WhYbSpr",
+    "trial_uri": "file:///C:/Users/yashd/Music/INNODATA/evidence/jobs/path-allowed-extensions__oracle/path-allowed-extensions__WhYbSpr",
+    "task_id": {
+        "path": "C:\\Users\\yashd\\Music\\INNODATA\\tasks\\path-allowed-extensions"
+    },
+    "source": null,
+    "task_checksum": "e83af967bdcc524ff1bb34f03e27b75613409b051b39738d9be316e6d1e37d13",
+    "config": {
+        "task": {
+            "path": "C:\\Users\\yashd\\Music\\INNODATA\\tasks\\path-allowed-extensions",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "path-allowed-extensions__WhYbSpr",
+        "trials_dir": "C:\\Users\\yashd\\Music\\INNODATA\\evidence\\jobs\\path-allowed-extensions__oracle",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "oracle",
+            "import_path": null,
+            "model_name": null,
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": false,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "355784c8-a00d-4f09-b22a-23126ad654f6",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "oracle",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "2026-12-05T12:30:08.481097Z",
+    "finished_at": "2026-12-05T12:30:37.164056Z",
+    "environment_setup": {
+        "started_at": "2026-12-05T12:30:08.812198Z",
+        "finished_at": "2026-12-05T12:30:14.461988Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-05T12:30:14.461988Z",
+        "finished_at": "2026-12-05T12:30:14.461988Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-05T12:30:14.461988Z",
+        "finished_at": "2026-12-05T12:30:16.112339Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-05T12:30:19.958794Z",
+        "finished_at": "2026-12-05T12:30:37.164056Z"
+    },
+    "step_results": null
+}

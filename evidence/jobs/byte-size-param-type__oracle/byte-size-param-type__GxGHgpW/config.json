@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "C:\\Users\\yashd\\Music\\INNODATA\\tasks\\byte-size-param-type"
+    },
+    "trial_name": "byte-size-param-type__GxGHgpW",
+    "trials_dir": "C:\\Users\\yashd\\Music\\INNODATA\\evidence\\jobs\\byte-size-param-type__oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "686f1e96-b360-4f79-9dd2-f256748cd614"
+}

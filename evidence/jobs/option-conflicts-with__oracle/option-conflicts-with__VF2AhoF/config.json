@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "C:\\Users\\yashd\\Music\\INNODATA\\tasks\\option-conflicts-with"
+    },
+    "trial_name": "option-conflicts-with__VF2AhoF",
+    "trials_dir": "C:\\Users\\yashd\\Music\\INNODATA\\evidence\\jobs\\option-conflicts-with__oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "6dcf1110-bd0a-4bd8-8c49-61606ad8c4dc"
+}

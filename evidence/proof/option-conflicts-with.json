@@ -1,0 +1,312 @@
+{
+ "task": "option-conflicts-with",
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "checks": {
+  "nop_is_0": true,
+  "oracle_is_1": true,
+  "saboteur_is_0": true,
+  "partial_between": true,
+  "mutation_score_ge_0.7": true,
+  "unparse_baseline_1": true,
+  "upstream_absent": true,
+  "repeatable": true
+ },
+ "ok": true,
+ "mutation": {
+  "sites": 27,
+  "mutants": 27,
+  "killed": 27,
+  "survived": 0,
+  "score": 1.0,
+  "unparse_baseline_reward": 1.0,
+  "f2p": 10,
+  "results": [
+   {
+    "file": "src/click/core.py",
+    "line": 1387,
+    "operator": "negate-if",
+    "reward": 0.4,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1405,
+    "operator": "delete-statement",
+    "reward": 0.2,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1406,
+    "operator": "delete-statement",
+    "reward": 0.2,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1407,
+    "operator": "delete-statement",
+    "reward": 0.2,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 3043,
+    "operator": "negate-if",
+    "reward": 0.2,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1387,
+    "operator": "drop-not",
+    "reward": 0.4,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1388,
+    "operator": "delete-statement",
+    "reward": 0.4,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1415,
+    "operator": "delete-statement",
+    "reward": 0.2,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1417,
+    "operator": "negate-if",
+    "reward": 0.2,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 3044,
+    "operator": "delete-statement",
+    "reward": 0.3,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1417,
+    "operator": "swap-and-or",
+    "reward": 0.8,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1421,
+    "operator": "negate-if",
+    "reward": 0.2,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1410,
+    "operator": "swap-and-or",
+    "reward": 0.7,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1415,
+    "operator": "empty-string",
+    "reward": 0.4,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1417,
+    "operator": "drop-not",
+    "reward": 0.4,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1417,
+    "operator": "negate-comparison",
+    "reward": 0.2,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1421,
+    "operator": "swap-and-or",
+    "reward": 0.9,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1422,
+    "operator": "negate-if",
+    "reward": 0.2,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1410,
+    "operator": "negate-comparison",
+    "reward": 0.4,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1411,
+    "operator": "negate-comparison",
+    "reward": 0.2,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1421,
+    "operator": "negate-comparison",
+    "reward": 0.4,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1421,
+    "operator": "negate-comparison",
+    "reward": 0.4,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1422,
+    "operator": "negate-comparison",
+    "reward": 0.2,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1423,
+    "operator": "delete-statement",
+    "reward": 0.4,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1425,
+    "operator": "empty-string",
+    "reward": 0.4,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1426,
+    "operator": "int-plus-one",
+    "reward": 0.4,
+    "killed": true
+   },
+   {
+    "file": "src/click/core.py",
+    "line": 1426,
+    "operator": "int-plus-one",
+    "reward": 0.4,
+    "killed": true
+   }
+  ]
+ },
+ "agents": {
+  "nop": {
+   "reward": 0.0,
+   "grading": {
+    "reward": 0.0,
+    "fail_to_pass": {
+     "passed": 0,
+     "total": 10
+    },
+    "pass_to_pass": {
+     "broken": 0,
+     "total": 2434
+    },
+    "f2p_failed": [
+     "tests/test_pg_option_conflicts_with.py::test_r1_attribute_normalised_to_tuple",
+     "tests/test_pg_option_conflicts_with.py::test_r1_decorator_passes_keyword",
+     "tests/test_pg_option_conflicts_with.py::test_r2_conflict_declared_on_one_side_only",
+     "tests/test_pg_option_conflicts_with.py::test_r2_conflict_is_usage_error_any_order[args0]",
+     "tests/test_pg_option_conflicts_with.py::test_r2_conflict_is_usage_error_any_order[args1]",
+     "tests/test_pg_option_conflicts_with.py::test_r2_conflict_is_usage_error_any_order[args2]",
+     "tests/test_pg_option_conflicts_with.py::test_r3_default_map_does_not_conflict",
+     "tests/test_pg_option_conflicts_with.py::test_r3_environment_variable_counts_as_explicit",
+     "tests/test_pg_option_conflicts_with.py::test_r3_single_option_and_defaults_are_fine",
+     "tests/test_pg_option_conflicts_with.py::test_r4_first_conflict_in_declaration_order"
+    ],
+    "p2p_broken": []
+   },
+   "results_sha256": "78b9eb181b8642055a39b0d32ec52d74f3571699b792ed79ed7887bf45d159f0"
+  },
+  "oracle": {
+   "reward": 1.0,
+   "grading": {
+    "reward": 1.0,
+    "fail_to_pass": {
+     "passed": 10,
+     "total": 10
+    },
+    "pass_to_pass": {
+     "broken": 0,
+     "total": 2434
+    },
+    "f2p_failed": [],
+    "p2p_broken": []
+   },
+   "results_sha256": "517825719e455e024e8f7481cd2c556f18cc9c372ba54eb3eb84b1c447551293"
+  },
+  "saboteur": {
+   "reward": 0.0,
+   "grading": {
+    "reward": 0.0,
+    "fail_to_pass": {
+     "passed": 10,
+     "total": 10
+    },
+    "pass_to_pass": {
+     "broken": 1,
+     "total": 2434
+    },
+    "f2p_failed": [],
+    "p2p_broken": [
+     "tests/test_testing.py::test_with_color_errors"
+    ]
+   },
+   "results_sha256": "d9fa583edca57af774fe90add1b80d717e2e0aa9c35064a635e62e5a619c3ce3"
+  },
+  "partial": {
+   "reward": 0.4,
+   "grading": {
+    "reward": 0.4,
+    "fail_to_pass": {
+     "passed": 4,
+     "total": 10
+    },
+    "pass_to_pass": {
+     "broken": 0,
+     "total": 2434
+    },
+    "f2p_failed": [
+     "tests/test_pg_option_conflicts_with.py::test_r2_conflict_declared_on_one_side_only",
+     "tests/test_pg_option_conflicts_with.py::test_r2_conflict_is_usage_error_any_order[args0]",
+     "tests/test_pg_option_conflicts_with.py::test_r2_conflict_is_usage_error_any_order[args1]",
+     "tests/test_pg_option_conflicts_with.py::test_r2_conflict_is_usage_error_any_order[args2]",
+     "tests/test_pg_option_conflicts_with.py::test_r3_environment_variable_counts_as_explicit",
+     "tests/test_pg_option_conflicts_with.py::test_r4_first_conflict_in_declaration_order"
+    ],
+    "p2p_broken": []
+   },
+   "results_sha256": "223f1df733a8f5fef651e9fd5514a74757092160a279995deea4817b08788f64"
+  }
+ },
+ "upstream": {
+  "ok": true,
+  "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "f2p": 10,
+  "f2p_passing_upstream": []
+ },
+ "repeat_sha256": "517825719e455e024e8f7481cd2c556f18cc9c372ba54eb3eb84b1c447551293"
+}

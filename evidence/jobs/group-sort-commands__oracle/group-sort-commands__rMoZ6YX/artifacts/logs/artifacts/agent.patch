@@ -1,0 +1,59 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..29767bf 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1726,6 +1726,7 @@ class Group(Command):
+     subcommand_metavar: str
+     chain: bool
+     _result_callback: t.Callable[..., t.Any] | None
++    sort_commands: bool
+ 
+     def __init__(
+         self,
+@@ -1738,6 +1739,7 @@ class Group(Command):
+         subcommand_metavar: str | None = None,
+         chain: bool = False,
+         result_callback: t.Callable[..., t.Any] | None = None,
++        sort_commands: bool = True,
+         **kwargs: t.Any,
+     ) -> None:
+         super().__init__(name, **kwargs)
+@@ -1755,6 +1757,7 @@ class Group(Command):
+ 
+         self.no_args_is_help = no_args_is_help
+         self.invoke_without_command = invoke_without_command
++        self.sort_commands = sort_commands
+ 
+         if subcommand_metavar is None:
+             # When the group can run without a subcommand, the leading command
+@@ -1964,7 +1967,10 @@ class Group(Command):
+ 
+     def list_commands(self, ctx: Context) -> list[str]:
+         """Returns a list of subcommand names in the order they should appear."""
+-        return sorted(self.commands)
++        if self.sort_commands:
++            return sorted(self.commands)
++
++        return list(self.commands)
+ 
+     def collect_usage_pieces(self, ctx: Context) -> list[str]:
+         rv = super().collect_usage_pieces(ctx)
+@@ -2188,12 +2194,15 @@ class CommandCollection(Group):
+         return None
+ 
+     def list_commands(self, ctx: Context) -> list[str]:
+-        rv: set[str] = set(super().list_commands(ctx))
++        rv = list(super().list_commands(ctx))
+ 
+         for source in self.sources:
+-            rv.update(source.list_commands(ctx))
++            rv.extend(source.list_commands(ctx))
++
++        if self.sort_commands:
++            return sorted(set(rv))
+ 
+-        return sorted(rv)
++        return list(dict.fromkeys(rv))
+ 
+ 
+ def _check_iter(value: cabc.Iterable[V]) -> cabc.Iterator[V]:

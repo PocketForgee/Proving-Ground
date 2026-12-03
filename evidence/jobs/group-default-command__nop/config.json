@@ -1,0 +1,19 @@
+{
+    "job_name": "group-default-command__nop",
+    "jobs_dir": "C:\\Users\\yashd\\Music\\INNODATA\\evidence\\jobs",
+    "quiet": true,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "C:\\Users\\yashd\\Music\\INNODATA\\tasks\\group-default-command"
+        }
+    ]
+}

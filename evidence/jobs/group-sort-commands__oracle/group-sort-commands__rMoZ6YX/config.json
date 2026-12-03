@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "C:\\Users\\yashd\\Music\\INNODATA\\tasks\\group-sort-commands"
+    },
+    "trial_name": "group-sort-commands__rMoZ6YX",
+    "trials_dir": "C:\\Users\\yashd\\Music\\INNODATA\\evidence\\jobs\\group-sort-commands__oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "3c35cdfa-a428-4688-98d0-8b1599eac3bf"
+}

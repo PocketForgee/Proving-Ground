@@ -1,0 +1,17 @@
+[
+ {
+  "task": "option-conflicts-with",
+  "ok": true,
+  "mutation_score": 1.0,
+  "mutants": 27,
+  "rewards": {
+   "nop": 0.0,
+   "oracle": 1.0,
+   "saboteur": 0.0,
+   "partial": 0.4
+  },
+  "upstream_absent": true,
+  "repeatable": true,
+  "failed": []
+ }
+]

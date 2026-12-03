@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "C:\\Users\\yashd\\Music\\INNODATA\\tasks\\command-examples-section"
+    },
+    "trial_name": "command-examples-section__8oah5Ek",
+    "trials_dir": "C:\\Users\\yashd\\Music\\INNODATA\\evidence\\jobs\\command-examples-section__oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "ca801532-22ac-4a6d-865f-f1b6c214d2b4"
+}

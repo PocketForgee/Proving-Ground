@@ -1,0 +1,248 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+..........................................F.FFFFFFFFFFFFFFF............. [ 58%]
+........................................................................ [ 61%]
+.....................................................sssssssssssssssssss [ 63%]
+ss..................ss.................................................. [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+........................s............................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+............................                                             [100%]
+=================================== FAILURES ===================================
+______________________________ test_r1_attribute _______________________________
+
+    def test_r1_attribute():
+>       assert click.Path(allowed_extensions=[".json", ".yaml"]).allowed_extensions == (".json", ".yaml")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Path.__init__() got an unexpected keyword argument 'allowed_extensions'
+
+tests/test_pg_path_allowed_extensions.py:19: TypeError
+_________________ test_r2_extension_must_start_with_dot[json] __________________
+
+bad = 'json'
+
+    @pytest.mark.parametrize("bad", ["json", "yaml"])
+    def test_r2_extension_must_start_with_dot(bad):
+        with pytest.raises(ValueError) as exc:
+>           click.Path(allowed_extensions=[".toml", bad])
+E           TypeError: Path.__init__() got an unexpected keyword argument 'allowed_extensions'
+
+tests/test_pg_path_allowed_extensions.py:32: TypeError
+_________________ test_r2_extension_must_start_with_dot[yaml] __________________
+
+bad = 'yaml'
+
+    @pytest.mark.parametrize("bad", ["json", "yaml"])
+    def test_r2_extension_must_start_with_dot(bad):
+        with pytest.raises(ValueError) as exc:
+>           click.Path(allowed_extensions=[".toml", bad])
+E           TypeError: Path.__init__() got an unexpected keyword argument 'allowed_extensions'
+
+tests/test_pg_path_allowed_extensions.py:32: TypeError
+_________________ test_r3_allowed_case_insensitive[conf.json] __________________
+
+value = 'conf.json'
+
+    @pytest.mark.parametrize(
+        "value", ["conf.json", "CONF.JSON", "dir/sub/settings.Yaml", "backup.TAR.GZ"]
+    )
+    def test_r3_allowed_case_insensitive(value):
+>       t = click.Path(allowed_extensions=(".json", ".yaml", ".tar.gz"))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Path.__init__() got an unexpected keyword argument 'allowed_extensions'
+
+tests/test_pg_path_allowed_extensions.py:40: TypeError
+_________________ test_r3_allowed_case_insensitive[CONF.JSON] __________________
+
+value = 'CONF.JSON'
+
+    @pytest.mark.parametrize(
+        "value", ["conf.json", "CONF.JSON", "dir/sub/settings.Yaml", "backup.TAR.GZ"]
+    )
+    def test_r3_allowed_case_insensitive(value):
+>       t = click.Path(allowed_extensions=(".json", ".yaml", ".tar.gz"))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Path.__init__() got an unexpected keyword argument 'allowed_extensions'
+
+tests/test_pg_path_allowed_extensions.py:40: TypeError
+___________ test_r3_allowed_case_insensitive[dir/sub/settings.Yaml] ____________
+
+value = 'dir/sub/settings.Yaml'
+
+    @pytest.mark.parametrize(
+        "value", ["conf.json", "CONF.JSON", "dir/sub/settings.Yaml", "backup.TAR.GZ"]
+    )
+    def test_r3_allowed_case_insensitive(value):
+>       t = click.Path(allowed_extensions=(".json", ".yaml", ".tar.gz"))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Path.__init__() got an unexpected keyword argument 'allowed_extensions'
+
+tests/test_pg_path_allowed_extensions.py:40: TypeError
+_______________ test_r3_allowed_case_insensitive[backup.TAR.GZ] ________________
+
+value = 'backup.TAR.GZ'
+
+    @pytest.mark.parametrize(
+        "value", ["conf.json", "CONF.JSON", "dir/sub/settings.Yaml", "backup.TAR.GZ"]
+    )
+    def test_r3_allowed_case_insensitive(value):
+>       t = click.Path(allowed_extensions=(".json", ".yaml", ".tar.gz"))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Path.__init__() got an unexpected keyword argument 'allowed_extensions'
+
+tests/test_pg_path_allowed_extensions.py:40: TypeError
+________________________ test_r3_checked_before_exists _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_r3_checked_before_exists0')
+
+    def test_r3_checked_before_exists(tmp_path):
+>       cli = _cli(exists=True, allowed_extensions=[".json"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_pg_path_allowed_extensions.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path_kwargs = {'allowed_extensions': ['.json'], 'exists': True}
+
+    def _cli(**path_kwargs):
+        @click.command()
+>       @click.argument("src", type=click.Path(**path_kwargs))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Path.__init__() got an unexpected keyword argument 'allowed_extensions'
+
+tests/test_pg_path_allowed_extensions.py:11: TypeError
+_____________________ test_r3_existing_file_still_checked ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_r3_existing_file_still_ch0')
+
+    def test_r3_existing_file_still_checked(tmp_path):
+        good = tmp_path / "a.json"
+        good.write_text("{}")
+        bad = tmp_path / "a.txt"
+        bad.write_text("")
+>       cli = _cli(exists=True, allowed_extensions=[".json"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_pg_path_allowed_extensions.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path_kwargs = {'allowed_extensions': ['.json'], 'exists': True}
+
+    def _cli(**path_kwargs):
+        @click.command()
+>       @click.argument("src", type=click.Path(**path_kwargs))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Path.__init__() got an unexpected keyword argument 'allowed_extensions'
+
+tests/test_pg_path_allowed_extensions.py:11: TypeError
+____________________________ test_r3_pathlib_value _____________________________
+
+    def test_r3_pathlib_value():
+>       t = click.Path(allowed_extensions=[".json"], path_type=pathlib.Path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Path.__init__() got an unexpected keyword argument 'allowed_extensions'
+
+tests/test_pg_path_allowed_extensions.py:63: TypeError
+________________________ test_r4_message[kwargs0-Path] _________________________
+
+kwargs = {}, name = 'Path'
+
+    @pytest.mark.parametrize(
+        ("kwargs", "name"),
+        [({}, "Path"), ({"dir_okay": False}, "File"), ({"file_okay": False}, "Directory")],
+    )
+    def test_r4_message(kwargs, name):
+>       t = click.Path(allowed_extensions=[".json", ".yml"], **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Path.__init__() got an unexpected keyword argument 'allowed_extensions'
+
+tests/test_pg_path_allowed_extensions.py:72: TypeError
+________________________ test_r4_message[kwargs1-File] _________________________
+
+kwargs = {'dir_okay': False}, name = 'File'
+
+    @pytest.mark.parametrize(
+        ("kwargs", "name"),
+        [({}, "Path"), ({"dir_okay": False}, "File"), ({"file_okay": False}, "Directory")],
+    )
+    def test_r4_message(kwargs, name):
+>       t = click.Path(allowed_extensions=[".json", ".yml"], **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Path.__init__() got an unexpected keyword argument 'allowed_extensions'
+
+tests/test_pg_path_allowed_extensions.py:72: TypeError
+______________________ test_r4_message[kwargs2-Directory] ______________________
+
+kwargs = {'file_okay': False}, name = 'Directory'
+
+    @pytest.mark.parametrize(
+        ("kwargs", "name"),
+        [({}, "Path"), ({"dir_okay": False}, "File"), ({"file_okay": False}, "Directory")],
+    )
+    def test_r4_message(kwargs, name):
+>       t = click.Path(allowed_extensions=[".json", ".yml"], **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Path.__init__() got an unexpected keyword argument 'allowed_extensions'
+
+tests/test_pg_path_allowed_extensions.py:72: TypeError
+________________________ test_r4_usage_error_exit_code _________________________
+
+    def test_r4_usage_error_exit_code():
+>       result = CliRunner().invoke(_cli(allowed_extensions=[".csv"]), ["report.json"])
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_pg_path_allowed_extensions.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path_kwargs = {'allowed_extensions': ['.csv']}
+
+    def _cli(**path_kwargs):
+        @click.command()
+>       @click.argument("src", type=click.Path(**path_kwargs))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Path.__init__() got an unexpected keyword argument 'allowed_extensions'
+
+tests/test_pg_path_allowed_extensions.py:11: TypeError
+___________________ test_r4_name_without_extension_rejected ____________________
+
+    def test_r4_name_without_extension_rejected():
+        with pytest.raises(click.BadParameter):
+>           click.Path(allowed_extensions=[".json"]).convert("json", None, None)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Path.__init__() got an unexpected keyword argument 'allowed_extensions'
+
+tests/test_pg_path_allowed_extensions.py:88: TypeError
+____________________________ test_r5_dash_is_exempt ____________________________
+
+    def test_r5_dash_is_exempt():
+>       t = click.Path(allowed_extensions=[".json"], allow_dash=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Path.__init__() got an unexpected keyword argument 'allowed_extensions'
+
+tests/test_pg_path_allowed_extensions.py:92: TypeError
+16 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 5.95s

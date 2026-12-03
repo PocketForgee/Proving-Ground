@@ -1,0 +1,56 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..0bb371b 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1047,6 +1047,7 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        examples: cabc.Sequence[str | tuple[str, str]] | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,6 +1077,9 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        #: Usage examples shown in the help page, as argument strings or
++        #: ``(arguments, description)`` tuples.
++        self.examples: list[str | tuple[str, str]] = list(examples or ())
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1273,6 +1277,7 @@ class Command:
+         self.format_help_text(ctx, formatter)
+         self.format_arguments(ctx, formatter)
+         self.format_options(ctx, formatter)
++        self.format_examples(ctx, formatter)
+         self.format_epilog(ctx, formatter)
+ 
+     def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:
+@@ -1318,6 +1323,25 @@ class Command:
+             with formatter.section(_("Positional arguments")):
+                 formatter.write_dl([arg.get_help_record(ctx) for arg in args])
+ 
++    def format_examples(self, ctx: Context, formatter: HelpFormatter) -> None:
++        """Writes the usage examples into the formatter if there are any."""
++        if not self.examples:
++            return
++
++        with formatter.section(_("Examples")):
++            for example in self.examples:
++                if isinstance(example, str):
++                    args, description = example, None
++                else:
++                    args, description = example
++
++                line = f"{ctx.command_path} {args}".rstrip()
++                formatter.write(f"{' ' * formatter.current_indent}$ {line}\n")
++
++                if description:
++                    with formatter.indentation():
++                        formatter.write_text(description)
++
+     def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes the epilog into the formatter if it exists."""
+         if self.epilog:

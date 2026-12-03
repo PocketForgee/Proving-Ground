@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "C:\\Users\\yashd\\Music\\INNODATA\\tasks\\path-allowed-extensions"
+    },
+    "trial_name": "path-allowed-extensions__chLPgwd",
+    "trials_dir": "C:\\Users\\yashd\\Music\\INNODATA\\evidence\\jobs\\path-allowed-extensions__nop",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "0a752b58-5774-4a7d-b80c-8048f4a65e49"
+}

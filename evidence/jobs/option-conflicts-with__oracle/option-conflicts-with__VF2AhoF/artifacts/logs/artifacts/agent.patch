@@ -1,0 +1,67 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..4166bf0 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1384,6 +1384,9 @@ class Command:
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        if not ctx.resilient_parsing:
++            self._check_conflicts(ctx)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -1397,6 +1400,32 @@ class Command:
+         ctx._opt_prefixes.update(parser._opt_prefixes)
+         return args
+ 
++    def _check_conflicts(self, ctx: Context) -> None:
++        """Fail if two explicitly given options are declared as conflicting."""
++        explicit_sources = (ParameterSource.COMMANDLINE, ParameterSource.ENVIRONMENT)
++        params = self.get_params(ctx)
++        explicit = {
++            p.name
++            for p in params
++            if p.name is not None
++            and ctx.get_parameter_source(p.name) in explicit_sources
++        }
++
++        for param in params:
++            conflicts = getattr(param, "conflicts_with", ())
++
++            if not conflicts or param.name not in explicit:
++                continue
++
++            for other in params:
++                if other is not param and other.name in conflicts:
++                    if other.name in explicit:
++                        ctx.fail(
++                            _(
++                                "Option {a!r} cannot be used together with {b!r}."
++                            ).format(a=param.opts[0], b=other.opts[0])
++                        )
++
+     def invoke(self, ctx: Context) -> t.Any:
+         """Given a context, this invokes the attached callback (if it exists)
+         in the right way.
+@@ -2999,6 +3028,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        conflicts_with: str | cabc.Sequence[str] = (),
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3010,6 +3040,11 @@ class Option(Parameter):
+             **attrs,
+         )
+ 
++        if isinstance(conflicts_with, str):
++            conflicts_with = (conflicts_with,)
++
++        self.conflicts_with: tuple[str, ...] = tuple(conflicts_with)
++
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+         if prompt is True:

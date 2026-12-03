@@ -1,0 +1,24 @@
+{
+  "reward": 0.0,
+  "fail_to_pass": {
+    "passed": 0,
+    "total": 10
+  },
+  "pass_to_pass": {
+    "broken": 0,
+    "total": 2434
+  },
+  "f2p_failed": [
+    "tests/test_pg_command_examples_section.py::test_r1_attribute_is_list",
+    "tests/test_pg_command_examples_section.py::test_r1_decorators_accept_examples",
+    "tests/test_pg_command_examples_section.py::test_r2_group_section_after_commands",
+    "tests/test_pg_command_examples_section.py::test_r2_no_examples_no_section",
+    "tests/test_pg_command_examples_section.py::test_r2_section_position",
+    "tests/test_pg_command_examples_section.py::test_r3_exact_lines_and_command_path",
+    "tests/test_pg_command_examples_section.py::test_r3_long_arguments_not_wrapped",
+    "tests/test_pg_command_examples_section.py::test_r3_subcommand_uses_full_path",
+    "tests/test_pg_command_examples_section.py::test_r4_description_indented_and_wrapped",
+    "tests/test_pg_command_examples_section.py::test_r5_order_preserved"
+  ],
+  "p2p_broken": []
+}

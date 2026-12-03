@@ -1,0 +1,19 @@
+{
+  "reward": 0.0,
+  "fail_to_pass": {
+    "passed": 0,
+    "total": 5
+  },
+  "pass_to_pass": {
+    "broken": 0,
+    "total": 2434
+  },
+  "f2p_failed": [
+    "tests/test_pg_group_sort_commands.py::test_r1_default_attribute_and_init",
+    "tests/test_pg_group_sort_commands.py::test_r2_sort_commands_true_alphabetical",
+    "tests/test_pg_group_sort_commands.py::test_r3_sort_commands_false_declaration_order",
+    "tests/test_pg_group_sort_commands.py::test_r4_command_collection_sort_commands",
+    "tests/test_pg_group_sort_commands.py::test_r5_decorators_forward_sort_commands"
+  ],
+  "p2p_broken": []
+}

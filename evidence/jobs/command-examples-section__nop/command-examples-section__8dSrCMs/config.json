@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "C:\\Users\\yashd\\Music\\INNODATA\\tasks\\command-examples-section"
+    },
+    "trial_name": "command-examples-section__8dSrCMs",
+    "trials_dir": "C:\\Users\\yashd\\Music\\INNODATA\\evidence\\jobs\\command-examples-section__nop",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "264d2725-1a04-4a1c-be49-254d3df54c5c"
+}

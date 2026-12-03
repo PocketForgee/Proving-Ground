@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "C:\\Users\\yashd\\Music\\INNODATA\\tasks\\path-allowed-extensions"
+    },
+    "trial_name": "path-allowed-extensions__WhYbSpr",
+    "trials_dir": "C:\\Users\\yashd\\Music\\INNODATA\\evidence\\jobs\\path-allowed-extensions__oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "355784c8-a00d-4f09-b22a-23126ad654f6"
+}

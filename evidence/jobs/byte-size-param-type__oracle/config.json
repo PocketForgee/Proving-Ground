@@ -1,0 +1,14 @@
+{
+    "job_name": "byte-size-param-type__oracle",
+    "jobs_dir": "C:\\Users\\yashd\\Music\\INNODATA\\evidence\\jobs",
+    "quiet": true,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "C:\\Users\\yashd\\Music\\INNODATA\\tasks\\byte-size-param-type"
+        }
+    ]
+}

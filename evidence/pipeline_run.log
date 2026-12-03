@@ -1,0 +1,37 @@
+LLM backend: mock
+[1/4] ideating candidate features (asking for 12)
+      9 ideas from mock/scripted-fixtures; 4 rejected (novelty critic + name leak check)
+[2/4] generating tasks until 5 validate
+  -> byte-size-param-type [new-input-parsing]
+30 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 11.83s
+1 failed, 2463 passed, 24 skipped, 31000 deselected, 1 xfailed in 9.68s
+  attempt 1 (mock/scripted-fixtures): 1 problem(s)
+30 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.61s
+2464 passed, 24 skipped, 31000 deselected, 1 xfailed in 7.71s
+  attempt 2 (mock/scripted-fixtures): OK
+  -> option-conflicts-with [cross-parameter-rules]
+10 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 9.57s
+2444 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.20s
+  attempt 1 (mock/scripted-fixtures): OK
+  -> command-examples-section [output-rendering]
+10 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 9.99s
+2444 passed, 24 skipped, 31000 deselected, 1 xfailed in 7.36s
+  attempt 1 (mock/scripted-fixtures): OK
+  -> path-allowed-extensions [existing-behaviour-change]
+16 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 7.80s
+3 failed, 2448 passed, 24 skipped, 31000 deselected, 1 xfailed in 7.19s
+  attempt 1 (mock/scripted-fixtures): 3 problem(s)
+16 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 7.71s
+2451 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.77s
+  attempt 2 (mock/scripted-fixtures): OK
+  -> group-default-command [command-lifecycle]
+9 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.76s
+2443 passed, 24 skipped, 31000 deselected, 1 xfailed in 7.64s
+  attempt 1 (mock/scripted-fixtures): OK
+[3/4] Harbor validation matrix (lint, nop=0.0, oracle=1.0)
+  byte-size-param-type: lint=True nop=0.0 oracle=1.0 PASS
+  option-conflicts-with: lint=True nop=0.0 oracle=1.0 PASS
+  command-examples-section: lint=True nop=0.0 oracle=1.0 PASS
+  path-allowed-extensions: lint=True nop=0.0 oracle=1.0 PASS
+  group-default-command: lint=True nop=0.0 oracle=1.0 PASS
+[4/4] 5 tasks built, 5 pass the Harbor matrix -> evidence/run_summary.json

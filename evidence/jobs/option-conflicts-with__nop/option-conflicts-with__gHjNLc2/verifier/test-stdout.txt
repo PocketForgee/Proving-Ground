@@ -1,0 +1,2 @@
+10 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 6.18s
+{"reward": 0.0, "fail_to_pass": {"passed": 0, "total": 10}, "pass_to_pass": {"broken": 0, "total": 2434}}

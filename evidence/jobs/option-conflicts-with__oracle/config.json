@@ -1,0 +1,14 @@
+{
+    "job_name": "option-conflicts-with__oracle",
+    "jobs_dir": "C:\\Users\\yashd\\Music\\INNODATA\\evidence\\jobs",
+    "quiet": true,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "C:\\Users\\yashd\\Music\\INNODATA\\tasks\\option-conflicts-with"
+        }
+    ]
+}

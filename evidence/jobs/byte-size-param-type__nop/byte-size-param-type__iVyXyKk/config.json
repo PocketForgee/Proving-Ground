@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "C:\\Users\\yashd\\Music\\INNODATA\\tasks\\byte-size-param-type"
+    },
+    "trial_name": "byte-size-param-type__iVyXyKk",
+    "trials_dir": "C:\\Users\\yashd\\Music\\INNODATA\\evidence\\jobs\\byte-size-param-type__nop",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "f80a30cb-24e6-4d52-a6ed-4505e8c84aa2"
+}

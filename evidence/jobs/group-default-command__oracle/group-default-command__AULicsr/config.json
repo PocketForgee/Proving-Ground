@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "C:\\Users\\yashd\\Music\\INNODATA\\tasks\\group-default-command"
+    },
+    "trial_name": "group-default-command__AULicsr",
+    "trials_dir": "C:\\Users\\yashd\\Music\\INNODATA\\evidence\\jobs\\group-default-command__oracle",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "2e01dbc5-6255-45ae-88ee-f15c1324730d"
+}

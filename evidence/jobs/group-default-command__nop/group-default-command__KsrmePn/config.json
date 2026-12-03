@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "C:\\Users\\yashd\\Music\\INNODATA\\tasks\\group-default-command"
+    },
+    "trial_name": "group-default-command__KsrmePn",
+    "trials_dir": "C:\\Users\\yashd\\Music\\INNODATA\\evidence\\jobs\\group-default-command__nop",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "34323ad2-175f-4ca4-8fe3-6294bdea74f4"
+}
