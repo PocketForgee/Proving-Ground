@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proving Ground · solution deck</title>
+<style>
+/* === FIXED 16:9 STAGE (frontend-slides viewport-base.css, verbatim) === */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* === PROVING GROUND SKETCH THEME === */
+/* ===========================================
+   PROVING GROUND SKETCH THEME (1920x1080 stage)
+   Cream dotted paper, ink-outlined pastel cards with a hard ink shadow,
+   highlighter keywords, Caveat hand notes. Change the palette in :root.
+   =========================================== */
+@font-face { font-family: "Nunito"; src: url("../assets/fonts/nunito.ttf") format("truetype"); font-weight: 200 1000; }
+@font-face { font-family: "Caveat"; src: url("../assets/fonts/caveat.ttf") format("truetype"); font-weight: 400 700; }
+@page { size: 1920px 1080px; margin: 0; }
+
+:root {
+  --stage-bg: #cfc8ba; --slide-bg: #F7F2E8;
+  --paper: #F7F2E8; --paper2: #EFE8DA; --card: #FFFDF8;
+  --ink: #2B2838; --soft: #6E6878; --line: #E3DACB;
+  --lav: #C9BCE6; --lavD: #6F5DA8; --sage: #BBD2AE; --sageD: #557A55;
+  --blue: #B7CFE6; --peach: #F2C2AC; --amber: #EDCB8A; --rose: #EBC0C9; --navy: #1E2440;
+  --lavT: #ECE6F7; --sageT: #E5EEDD; --blueT: #E3ECF5; --peachT: #FBE7DD; --amberT: #F9EBCF; --roseT: #F8E5E9;
+  --r: 30px 36px 28px 34px / 34px 28px 36px 30px;
+  --r2: 22px 26px 20px 24px / 24px 20px 26px 22px;
+}
+* { box-sizing: border-box; }
+body { font-family: "Nunito", sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+/* === SLIDE FRAME: dotted paper, running head, footer === */
+.slide {
+  font-family: "Nunito", sans-serif; color: var(--ink); font-size: 25px; line-height: 1.45;
+  padding: 56px 96px 40px; flex-direction: column; gap: 26px;
+  background-color: var(--paper);
+  background-image: radial-gradient(circle, rgba(43,40,56,.10) 1.3px, transparent 2px);
+  background-size: 26px 26px; background-position: 13px 13px;
+}
+.slide.active, .slide.visible { display: flex; }
+@media print { .slide { display: flex !important; } }
+.slide .body { flex: 1; display: flex; flex-direction: column; gap: 26px; min-height: 0; outline: none; }
+.rh { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px solid var(--ink); padding-bottom: 10px; }
+.rh .wm { font-family: "Caveat"; font-weight: 700; font-size: 44px; line-height: 1; }
+.rh .sec { font-weight: 800; font-size: 20px; color: var(--soft); }
+.ft { display: flex; justify-content: space-between; font-size: 17px; color: var(--soft); font-weight: 700; border-top: 2px dashed var(--line); padding-top: 10px; }
+
+/* === TYPE === */
+h1, h2, h3, p { margin: 0; }
+.mega { font-weight: 1000; font-size: 168px; line-height: .95; letter-spacing: -0.035em; }
+.title { font-weight: 950; font-size: 56px; line-height: 1.1; letter-spacing: -0.015em; max-width: 1640px; }
+h3 { font-weight: 900; font-size: 27px; line-height: 1.22; }
+.lede { font-size: 27px; line-height: 1.45; max-width: 1560px; }
+.lede.wide { max-width: 1500px; }
+.hand { font-family: "Caveat"; font-weight: 700; color: var(--lavD); font-size: 38px; line-height: 1.05; }
+.hand.xl { font-size: 64px; margin-top: -6px; }
+.hand.big { font-size: 46px; }
+.hand.light { color: #CFC4EE; }
+.small { font-size: 22px; line-height: 1.42; }
+.tiny { font-size: 18px; line-height: 1.35; color: var(--soft); }
+.soft { color: var(--soft); }
+b, strong { font-weight: 900; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .86em; background: rgba(43,40,56,.07); padding: 1px 7px; border-radius: 6px; }
+.ink-card code { background: rgba(255,255,255,.12); }
+code.api { font-size: 22px; font-weight: 700; background: none; padding: 0; }
+
+/* highlighter keywords */
+.k { font-weight: 900; padding: 0 3px; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background: linear-gradient(to bottom, transparent 56%, var(--amber) 56%, var(--amber) 95%, transparent 95%); }
+.k.l { background: linear-gradient(to bottom, transparent 56%, var(--lav) 56%, var(--lav) 95%, transparent 95%); }
+.k.s { background: linear-gradient(to bottom, transparent 56%, var(--sage) 56%, var(--sage) 95%, transparent 95%); }
+.k.r { background: linear-gradient(to bottom, transparent 56%, var(--rose) 56%, var(--rose) 95%, transparent 95%); }
+.k.b { background: linear-gradient(to bottom, transparent 56%, var(--blue) 56%, var(--blue) 95%, transparent 95%); }
+
+/* === CARDS: ink outline, uneven radius, hard ink shadow === */
+.card { background: var(--card); border: 3px solid var(--ink); border-radius: var(--r); box-shadow: 4px 6px 0 var(--ink); padding: 24px 28px; position: relative; }
+.card.flat { box-shadow: none; }
+.card p + p, .card .ih + p { margin-top: 0; }
+.t-lav { background: var(--lavT); } .t-sage { background: var(--sageT); } .t-blue { background: var(--blueT); }
+.t-peach { background: var(--peachT); } .t-amber { background: var(--amberT); } .t-rose { background: var(--roseT); } .t-paper { background: var(--paper2); }
+.ink-card { background: var(--navy); color: var(--paper); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+.row { display: flex; gap: 24px; align-items: center; }
+
+/* icons */
+svg.ic { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ibadge { width: 56px; height: 56px; display: inline-grid; place-items: center; border: 3px solid var(--ink); border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%; box-shadow: 3px 4px 0 var(--ink); background: var(--amber); flex: none; }
+.ibadge.lg { width: 70px; height: 70px; } .ibadge.lg svg.ic { width: 40px; height: 40px; }
+.ibadge.lav { background: var(--lav); } .ibadge.sage { background: var(--sage); } .ibadge.blue { background: var(--blue); }
+.ibadge.peach { background: var(--peach); } .ibadge.rose { background: var(--rose); }
+.ih { display: flex; gap: 18px; align-items: center; margin-bottom: 12px; }
+.yes, .no, .mid { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 2.6px solid var(--ink); vertical-align: middle; flex: none; }
+.yes { background: var(--sage); } .no { background: var(--rose); } .mid { background: var(--amber); }
+.yes svg.ic, .no svg.ic, .mid svg.ic { width: 20px; height: 20px; stroke-width: 2.8; }
+
+/* pills */
+.pill { display: inline-flex; align-items: center; border: 2.6px solid var(--ink); border-radius: 999px; padding: 4px 18px; font-weight: 800; font-size: 19px; background: var(--card); white-space: nowrap; }
+.pill.lav { background: var(--lav); } .pill.sage { background: var(--sage); } .pill.amber { background: var(--amber); }
+.pill.peach { background: var(--peach); } .pill.blue { background: var(--blue); } .pill.rose { background: var(--rose); }
+
+/* tables */
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 22px; }
+.tbl { border: 3px solid var(--ink); border-radius: var(--r2); box-shadow: 4px 6px 0 var(--ink); overflow: hidden; background: var(--card); }
+.tbl th { background: var(--paper2); font-weight: 900; text-align: left; padding: 14px 20px; border-bottom: 2.6px solid var(--ink); font-size: 20px; }
+.tbl td { padding: 13px 20px; border-bottom: 2px solid var(--line); vertical-align: middle; line-height: 1.3; }
+.tbl tr:last-child td { border-bottom: 0; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; }
+
+/* lists */
+ul.tick { list-style: none; padding: 0; margin: 0; }
+ul.tick li { position: relative; padding-left: 34px; margin-bottom: 10px; }
+ul.tick li::before { content: ""; position: absolute; left: 0; top: 10px; width: 17px; height: 17px; border: 2.6px solid var(--ink); border-radius: 50%; background: var(--amber); }
+ul.tick.sage li::before { background: var(--sage); }
+ol.steps { margin: 6px 0 14px; padding-left: 0; list-style: none; display: grid; gap: 10px; }
+ol.steps li { background: var(--card); border: 2.4px solid var(--ink); border-radius: 14px 18px 13px 17px; padding: 10px 16px; font-size: 20px; line-height: 1.35; word-break: break-word; }
+ol.steps li .ok { color: var(--sageD); font-weight: 900; }
+pre.code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 20px; line-height: 1.5; margin: 0; white-space: pre-wrap; }
+pre.code .hl { font-family: "Caveat"; font-weight: 700; font-size: 27px; color: var(--lavD); }
+svg.dg { width: 100%; height: auto; display: block; font-family: "Nunito"; overflow: visible; }
+svg.dg text { fill: var(--ink); }
+svg.dg .hand { font-family: "Caveat"; font-weight: 700; fill: var(--lavD); }
+
+/* === SLIDE-SPECIFIC LAYOUTS === */
+/* 1 cover */
+.cover { display: flex; flex-direction: column; gap: 24px; height: 100%; }
+.cover-top { display: flex; justify-content: space-between; }
+.cover-cards .card p { font-size: 22px; }
+.glance { display: grid; grid-template-columns: 210px repeat(4, 1fr); gap: 30px; align-items: center; margin-top: auto; padding: 26px 34px; }
+.gl b { display: block; font-weight: 1000; font-size: 60px; line-height: 1; font-variant-numeric: tabular-nums; }
+.gl span { font-size: 19px; line-height: 1.3; color: #D9D4E8; }
+/* 2 problem */
+.quote { margin-top: auto; padding: 26px 36px; }
+.check { margin-top: 14px; padding-top: 12px; border-top: 2px dashed rgba(43,40,56,.25); font-size: 21px; font-weight: 800; }
+.check svg.ic { width: 26px; height: 26px; stroke-width: 2.6; color: var(--sageD); vertical-align: -6px; margin-right: 6px; }
+.verify pre.code { font-size: 21px; }
+.problem .grid3 { flex: 1; max-height: 520px; }
+.problem .grid3 .card { display: flex; flex-direction: column; padding: 34px 36px; }
+.problem .grid3 .card p { font-size: 26px; line-height: 1.5; }
+.problem .grid3 .card h3 { font-size: 30px; }
+.problem .grid3 .card .check { margin-top: auto; font-size: 22px; }
+/* 3 pipeline */
+.diagram { padding: 28px 30px 10px; background: var(--card); }
+.legend { margin-top: auto; }
+/* 4 tasks */
+.foot-notes { margin-top: auto; align-items: stretch; }
+.foot-notes .card { flex: 1; padding: 16px 22px; box-shadow: none; }
+/* 5 novelty */
+.nov { display: grid; grid-template-columns: 1fr 1.45fr; gap: 34px; flex: 1; min-height: 0; }
+.gates, .rejs { display: grid; gap: 20px; align-content: start; }
+.rejs { grid-template-columns: 1fr 1fr; }
+.gates .card, .rejs .card { padding: 18px 24px; }
+/* 6 anatomy */
+.anat { display: grid; grid-template-columns: 1.05fr 1fr; gap: 34px; align-items: start; }
+.tree h3 { margin-bottom: 12px; }
+.trace { display: flex; flex-direction: column; gap: 16px; }
+.trace .req { margin-top: 12px; font-size: 22px; }
+.trace .pill { margin-bottom: 4px; }
+.arrow-down { font-size: 32px; padding-left: 18px; }
+/* 7 validation */
+.val { display: grid; grid-template-columns: 1.1fr 1fr; gap: 36px; flex: 1; }
+.val .cap { margin-top: 18px; font-size: 32px; }
+.vcards { display: grid; gap: 20px; align-content: start; }
+.vcards .card { padding: 18px 24px; }
+/* 9 prover */
+.prov { display: grid; grid-template-columns: 1fr 1.35fr; gap: 34px; flex: 1; }
+.stat .n { display: block; font-weight: 1000; font-size: 92px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.stat .d { display: block; font-size: 22px; margin: 6px 0 18px; }
+.mini-t { box-shadow: none; } .mini-t td, .mini-t th { padding: 7px 16px; font-size: 19px; }
+.ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin: 10px 0 24px; }
+.rung { border: 3px solid var(--ink); border-radius: var(--r2); box-shadow: 3px 5px 0 var(--ink); padding: 18px; text-align: center; background: var(--card); }
+.rung b { display: block; font-size: 64px; font-weight: 1000; line-height: 1; }
+.rung span { display: block; font-weight: 900; font-size: 24px; margin-top: 6px; }
+.rung i { display: block; font-style: normal; font-size: 18px; color: var(--soft); }
+.rung.z { background: var(--roseT); } .rung.p { background: var(--amberT); } .rung.o { background: var(--sageT); }
+/* 10 reproduce */
+.repro { display: grid; grid-template-columns: 1.1fr 1fr; gap: 34px; flex: 1; }
+.screen { border: 3px solid var(--ink); border-radius: var(--r2); box-shadow: 4px 6px 0 var(--ink); background: var(--navy); overflow: hidden; align-self: start; }
+.screen .bar { display: flex; align-items: center; gap: 10px; padding: 12px 18px; background: var(--ink); color: var(--paper); font-weight: 900; font-size: 18px; }
+.screen .bar i { width: 13px; height: 13px; border-radius: 50%; background: var(--rose); display: inline-block; }
+.screen .bar i:nth-child(2) { background: var(--amber); } .screen .bar i:nth-child(3) { background: var(--sage); }
+.screen .bar span { margin-left: 8px; }
+pre.term { margin: 0; padding: 24px 26px; color: #E7F2DF; font: 21px/1.55 Consolas, "Cascadia Mono", monospace; white-space: pre-wrap; }
+.rcol { display: grid; gap: 20px; align-content: start; }
+.rcol .card { padding: 18px 24px; }
+.rcol .tbl td, .rcol .tbl th { padding: 8px 18px; font-size: 19px; }
+/* 11 close */
+.closing { margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding: 30px 40px; }
+.light-p { color: #D9D4E8; font-size: 24px; margin-top: 6px; }
+.close-stats { display: flex; gap: 56px; }
+.close-stats b { display: block; font-size: 58px; font-weight: 1000; line-height: 1; }
+.close-stats span { font-size: 19px; color: #D9D4E8; }
+
+/* === ENTRANCE MOTION: staggered rise on the active slide === */
+.slide .body > * { opacity: 0; transform: translateY(18px); transition: opacity .55s cubic-bezier(.16,1,.3,1), transform .55s cubic-bezier(.16,1,.3,1); }
+.slide.visible .body > * { opacity: 1; transform: none; }
+.slide.visible .body > *:nth-child(2) { transition-delay: .08s; } .slide.visible .body > *:nth-child(3) { transition-delay: .16s; }
+.slide.visible .body > *:nth-child(4) { transition-delay: .24s; } .slide.visible .body > *:nth-child(5) { transition-delay: .32s; }
+@media print { .slide .body > * { opacity: 1 !important; transform: none !important; } }
+
+/* === CHROME OUTSIDE THE STAGE: page counter + edit toggle === */
+.deck-controls { font: 800 14px "Nunito"; color: #4a4558; background: rgba(255,253,248,.85); border: 2px solid var(--ink); border-radius: 999px; padding: 3px 14px; }
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle { position: fixed; top: 16px; left: 16px; z-index: 10001; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ink); background: var(--amber); font-size: 20px; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+@media print { .edit-hotzone, .edit-toggle, .deck-controls { display: none !important; } }
+
+/* === BY THE NUMBERS + QUALITY GATES === */
+.nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; flex: 1; }
+.num { display: flex; flex-direction: column; gap: 6px; padding: 26px 30px; }
+.num > b { font-weight: 1000; font-size: 84px; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.num h3 { font-size: 28px; }
+.band { display: flex; justify-content: space-between; align-items: center; padding: 22px 36px; }
+.band code { background: rgba(255,255,255,.12); color: #E7F2DF; font-size: 26px; padding: 6px 16px; }
+.gates2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 36px; flex: 1; padding-bottom: 8px; }
+ol.glad { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; grid-auto-rows: 1fr; }
+ol.glad .small { font-size: 23px; } ol.glad h3 { font-size: 30px; }
+ol.glad li { display: flex; gap: 22px; align-items: center; padding: 16px 24px; }
+ol.glad li > b { flex: none; width: 58px; height: 58px; display: grid; place-items: center; font-size: 30px; font-weight: 1000;
+  border: 3px solid var(--ink); border-radius: 50%; background: var(--card); }
+.gstats { display: grid; gap: 18px; grid-auto-rows: 1fr; }
+.gs { display: flex; flex-direction: column; justify-content: center; }
+.gs { padding: 22px 30px; }
+.gs b { display: block; font-size: 72px; font-weight: 1000; line-height: 1; font-variant-numeric: tabular-nums; }
+.gs span { font-size: 21px; color: #D9D4E8; }
+.close-stats { gap: 44px; }
+
+</style></head>
+<body>
+<div class="deck-viewport"><main class="deck-stage" id="deckStage">
+<section class="slide first" aria-label="Slide 1"><div class="body">
+<div class="cover">
+  <div class="cover-top">
+    <span class="pill lav">Innodata AI Hackathon · Track 1 · Coding Task Factory</span>
+    <span class="pill">Solution deck</span>
+  </div>
+  <h1 class="mega">Proving Ground</h1>
+  <p class="hand xl">a task factory that only ships tasks it can prove.</p>
+  <p class="lede wide">Generating coding tasks with an LLM is easy. Trusting them is not. Proving Ground turns
+  <span class="k">pallets/click 8.5.1</span> into Harbor feature tasks and keeps a task only after it has
+  <span class="k s">passed every check we could automate</span>: Docker validation with networking off,
+  Harbor's nop/oracle matrix, novelty gates, requirement traceability and mutation testing.</p>
+  <div class="grid3 cover-cards">
+    <div class="card t-amber"><div class="ih"><span class="ibadge amber"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg></span><h3>Invents real features</h3></div>
+      <p>5 behaviour axes, grounded in an AST map of Click's public API. Never bug fixes.</p></div>
+    <div class="card t-sage"><div class="ih"><span class="ibadge sage"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></svg></span><h3>Proves every task</h3></div>
+      <p>fail→pass and pass→pass derived by running the full suite, not guessed.</p></div>
+    <div class="card t-lav"><div class="ih"><span class="ibadge lav"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h10M7 9h10M7 5c5 0 6 2 6 4s-1.5 4-6 4l7 6"/></svg></span><h3>Costs nothing to rerun</h3></div>
+      <p>One command, no API key, no network. Free tools only.</p></div>
+  </div>
+  <div class="card ink-card glance">
+    <span class="hand light">at a glance</span>
+    <div class="gl"><b>48,984</b><span>test executions certify the 5 tasks</span></div>
+    <div class="gl"><b>12,171</b><span>regression tests guard every reward</span></div>
+    <div class="gl"><b>100%</b><span>Harbor matrix: 10/10 runs exactly as expected</span></div>
+    <div class="gl"><b>₹0</b><span>to rerun: no API key, no network</span></div>
+  </div>
+</div></div><div class="ft"><span>Innodata AI Hackathon · Track 1</span><span>01 / 12</span></div></section><section class="slide " aria-label="Slide 2"><div class="rh"><span class="wm">Proving Ground</span><span class="sec">By the numbers</span></div><div class="body">
+<h2 class="title">Five tasks. <span class="k s">Nearly 50,000</span> test runs behind them.</h2>
+<div class="nums">
+  <div class="card t-sage num"><b>48,984</b><h3>test executions</h3>
+    <p class="small">Click's full suite at the base commit and with each reference patch, inside Docker with networking off,
+    plus every test graded in the 10 Harbor runs.</p></div>
+  <div class="card t-blue num"><b>12,171</b><h3>regression tests on guard</h3>
+    <p class="small">Every pass→pass test is re-run on every grading. Break one and the reward is 0.</p></div>
+  <div class="card t-lav num"><b>100%</b><h3>Harbor matrix</h3>
+    <p class="small">10/10 real <code>harbor run</code> jobs scored exactly as specified: nop 0.0, oracle 1.0. <code>harbor lint</code> clean on all 5.</p></div>
+  <div class="card t-amber num"><b>75/75</b><h3>hidden tests, solved</h3>
+    <p class="small">Every fail→pass test passes with the reference patch, and 0/75 pass at the base commit. Pure signal.</p></div>
+  <div class="card t-peach num"><b>26/26</b><h3>requirements traced</h3>
+    <p class="small">Every <b>R<i>n</i></b> in the instructions has a hidden test named after it: 47 test functions in all.</p></div>
+  <div class="card t-rose num"><b>100%</b><h3>mutants killed</h3>
+    <p class="small">27/27 broken variants of the <code>Option(conflicts_with=)</code> solution caught by its hidden tests.</p></div>
+</div>
+<div class="card ink-card band"><span class="hand light big">₹0 · no API key · network off · one command</span>
+  <code>python pg/run.py --llm mock</code></div>
+</div><div class="ft"><span>Innodata AI Hackathon · Track 1</span><span>02 / 12</span></div></section><section class="slide problem" aria-label="Slide 3"><div class="rh"><span class="wm">Proving Ground</span><span class="sec">The problem</span></div><div class="body">
+<h2 class="title">Generating tasks is easy. <span class="k r">Trusting them</span> is the hard part.</h2>
+<p class="lede">A benchmark is only as honest as its weakest task. An LLM asked for "a coding task" can produce
+a polished task that still measures nothing. Proving Ground closes each gap with an automated check.</p>
+<div class="grid3">
+  <div class="card t-rose"><div class="ih"><span class="ibadge rose"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span><h3>Tests that grade nothing</h3></div>
+    <p>A test that a half-finished patch also passes hands out free credit. A test that fails on the reference
+    solution makes the task unsolvable.</p>
+    <p class="check"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg> Our check: fail→pass / pass→pass derived by running the full suite; mutation testing.</p></div>
+  <div class="card t-amber"><div class="ih"><span class="ibadge amber"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><h3>"New" features that exist</h3></div>
+    <p>An LLM will happily propose an <b>EnumChoice</b> type, but Click's <b>Choice</b> has accepted Enums since 8.2.
+    That task would be a lookup, not engineering.</p>
+    <p class="check"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg> Our check: novelty critic, name leak check, hidden tests run on upstream main.</p></div>
+  <div class="card t-blue"><div class="ih"><span class="ibadge blue"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M6 20h12M4 9l4-4h8l4 4M4 9l-2 5a3 3 0 0 0 4 0zM20 9l-2 5a3 3 0 0 0 4 0z"/></svg></span><h3>Graders you can't trust</h3></div>
+    <p>Graders that ignore regressions, need the network, or change between runs reward the wrong behaviour.</p>
+    <p class="check"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg> Our check: separate verifier, <code>--network none</code>, saboteur agent, repeat hash.</p></div>
+</div>
+<div class="card ink-card quote"><span class="hand light big">So every task ships with machine-checked evidence against
+each failure mode, or it doesn't ship.</span></div>
+</div><div class="ft"><span>Innodata AI Hackathon · Track 1</span><span>03 / 12</span></div></section><section class="slide " aria-label="Slide 4"><div class="rh"><span class="wm">Proving Ground</span><span class="sec">How it works</span></div><div class="body">
+<h2 class="title">One command turns a codebase into <span class="k s">validated</span> tasks.</h2>
+<p class="lede"><code>python pg/run.py</code> runs ten stages. Only the <span class="k l">lilac</span> stages call a model,
+through one function with two backends. Everything else is plain Python, git, Docker and Harbor.</p>
+<div class="card flat diagram"><svg class="dg" viewBox="0 0 1728 520"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2B2838"/></marker></defs><rect x="4" y="25" width="300" height="150" rx="20" fill="#2B2838"/><rect x="0" y="20" width="300" height="150" rx="20" fill="#E5EEDD" stroke="#2B2838" stroke-width="2.6"/><text x="24" y="64" font-size="22" font-weight="900" fill="#6E6878">01</text><text x="24" y="106" font-size="33" font-weight="950">Mine</text><text x="24" y="144" font-size="21" font-weight="700" fill="#4b4658">AST map of the API</text><path d="M306 95.0 L351 95.0" stroke="#2B2838" stroke-width="2.6" marker-end="url(#ar)"/><rect x="361" y="25" width="300" height="150" rx="20" fill="#2B2838"/><rect x="357" y="20" width="300" height="150" rx="20" fill="#ECE6F7" stroke="#2B2838" stroke-width="2.6"/><text x="381" y="64" font-size="22" font-weight="900" fill="#6E6878">02</text><text x="381" y="106" font-size="33" font-weight="950">Ideate</text><text x="381" y="144" font-size="21" font-weight="700" fill="#4b4658">features over 5 axes</text><path d="M663 95.0 L708 95.0" stroke="#2B2838" stroke-width="2.6" marker-end="url(#ar)"/><rect x="718" y="25" width="300" height="150" rx="20" fill="#2B2838"/><rect x="714" y="20" width="300" height="150" rx="20" fill="#ECE6F7" stroke="#2B2838" stroke-width="2.6"/><text x="738" y="64" font-size="22" font-weight="900" fill="#6E6878">03</text><text x="738" y="106" font-size="33" font-weight="950">Novelty critic</text><text x="738" y="144" font-size="21" font-weight="700" fill="#4b4658">vs upstream changelog</text><path d="M1020 95.0 L1065 95.0" stroke="#2B2838" stroke-width="2.6" marker-end="url(#ar)"/><rect x="1075" y="25" width="300" height="150" rx="20" fill="#2B2838"/><rect x="1071" y="20" width="300" height="150" rx="20" fill="#E5EEDD" stroke="#2B2838" stroke-width="2.6"/><text x="1095" y="64" font-size="22" font-weight="900" fill="#6E6878">04</text><text x="1095" y="106" font-size="33" font-weight="950">Leak check</text><text x="1095" y="144" font-size="21" font-weight="700" fill="#4b4658">git grep base + main</text><path d="M1377 95.0 L1422 95.0" stroke="#2B2838" stroke-width="2.6" marker-end="url(#ar)"/><rect x="1432" y="25" width="300" height="150" rx="20" fill="#2B2838"/><rect x="1428" y="20" width="300" height="150" rx="20" fill="#E5EEDD" stroke="#2B2838" stroke-width="2.6"/><text x="1452" y="64" font-size="22" font-weight="900" fill="#6E6878">05</text><text x="1452" y="106" font-size="33" font-weight="950">Select</text><text x="1452" y="144" font-size="21" font-weight="700" fill="#4b4658">one idea per axis</text><path d="M1578.0 178 C 1578.0 240, 1578.0 240, 1578.0 292" stroke="#2B2838" stroke-width="2.6" fill="none" stroke-dasharray="7 7" marker-end="url(#ar)"/><rect x="1432" y="305" width="300" height="150" rx="20" fill="#2B2838"/><rect x="1428" y="300" width="300" height="150" rx="20" fill="#ECE6F7" stroke="#2B2838" stroke-width="2.6"/><text x="1452" y="344" font-size="22" font-weight="900" fill="#6E6878">06</text><text x="1452" y="386" font-size="33" font-weight="950">Generate</text><text x="1452" y="424" font-size="21" font-weight="700" fill="#4b4658">spec, patch, tests</text><path d="M1422 375.0 L1377 375.0" stroke="#2B2838" stroke-width="2.6" marker-end="url(#ar)"/><rect x="1075" y="305" width="300" height="150" rx="20" fill="#2B2838"/><rect x="1071" y="300" width="300" height="150" rx="20" fill="#E5EEDD" stroke="#2B2838" stroke-width="2.6"/><text x="1095" y="344" font-size="22" font-weight="900" fill="#6E6878">07</text><text x="1095" y="386" font-size="33" font-weight="950">Static checks</text><text x="1095" y="424" font-size="21" font-weight="700" fill="#4b4658">R1..Rn ↔ tests</text><path d="M1065 375.0 L1020 375.0" stroke="#2B2838" stroke-width="2.6" marker-end="url(#ar)"/><rect x="718" y="305" width="300" height="150" rx="20" fill="#2B2838"/><rect x="714" y="300" width="300" height="150" rx="20" fill="#E5EEDD" stroke="#2B2838" stroke-width="2.6"/><text x="738" y="344" font-size="22" font-weight="900" fill="#6E6878">08</text><text x="738" y="386" font-size="33" font-weight="950">Validate</text><text x="738" y="424" font-size="21" font-weight="700" fill="#4b4658">Docker, network off</text><path d="M708 375.0 L663 375.0" stroke="#2B2838" stroke-width="2.6" marker-end="url(#ar)"/><rect x="361" y="305" width="300" height="150" rx="20" fill="#2B2838"/><rect x="357" y="300" width="300" height="150" rx="20" fill="#ECE6F7" stroke="#2B2838" stroke-width="2.6"/><text x="381" y="344" font-size="22" font-weight="900" fill="#6E6878">09</text><text x="381" y="386" font-size="33" font-weight="950">Repair</text><text x="381" y="424" font-size="21" font-weight="700" fill="#4b4658">≤ 4 attempts</text><path d="M351 375.0 L306 375.0" stroke="#2B2838" stroke-width="2.6" marker-end="url(#ar)"/><rect x="4" y="305" width="300" height="150" rx="20" fill="#2B2838"/><rect x="0" y="300" width="300" height="150" rx="20" fill="#E5EEDD" stroke="#2B2838" stroke-width="2.6"/><text x="24" y="344" font-size="22" font-weight="900" fill="#6E6878">10</text><text x="24" y="386" font-size="33" font-weight="950">Harbor</text><text x="24" y="424" font-size="21" font-weight="700" fill="#4b4658">lint · nop · oracle</text><text class="hand" x="0" y="505" font-size="34">↳ only tasks that validate are published to tasks/</text></svg></div>
+<div class="row legend">
+  <span class="pill lav">model call</span><span class="pill sage">deterministic code</span>
+  <span class="soft">Backends: a deterministic <b>mock model</b> (default, offline, disclosed) and <b>Gemini 3.5 Flash</b> (free tier, <code>--llm live</code>).</span>
+</div>
+</div><div class="ft"><span>Innodata AI Hackathon · Track 1</span><span>04 / 12</span></div></section><section class="slide " aria-label="Slide 5"><div class="rh"><span class="wm">Proving Ground</span><span class="sec">The tasks</span></div><div class="body">
+<h2 class="title">Five tasks, five different kinds of engineering.</h2>
+<p class="lede">The selector takes one idea per <span class="k">behaviour axis</span>, so the tasks don't all test the
+same skill. Each one changes real Click code and is checked by Click's own <span class="k b">2,434-test regression suite</span>.</p>
+<div class="tbl"><table>
+<tr><th>Feature (new public API)</th><th>Behaviour axis</th><th>Reqs</th><th>fail→pass</th><th>pass→pass</th><th>Test fns</th><th>Harbor nop / oracle</th></tr>
+<tr><td><code class="api">click.ByteSize</code><div class="tiny">Add a ByteSize parameter type</div></td>
+<td><span class="pill amber">new-input-parsing</span></td>
+<td class="n">6</td><td class="n">30</td><td class="n">2,434</td>
+<td class="n">9</td>
+<td><span class="yes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span> <b>0.0 / 1.0</b></td></tr><tr><td><code class="api">Option(conflicts_with=)</code><div class="tiny">Declare mutually exclusive options with conflicts_with</div></td>
+<td><span class="pill lav">cross-parameter-rules</span></td>
+<td class="n">4</td><td class="n">10</td><td class="n">2,434</td>
+<td class="n">8</td>
+<td><span class="yes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span> <b>0.0 / 1.0</b></td></tr><tr><td><code class="api">Command(examples=)</code><div class="tiny">Show usage examples in command help</div></td>
+<td><span class="pill blue">output-rendering</span></td>
+<td class="n">5</td><td class="n">10</td><td class="n">2,434</td>
+<td class="n">10</td>
+<td><span class="yes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span> <b>0.0 / 1.0</b></td></tr><tr><td><code class="api">Path(allowed_extensions=)</code><div class="tiny">Restrict click.Path to allowed file extensions</div></td>
+<td><span class="pill peach">existing-behaviour-change</span></td>
+<td class="n">5</td><td class="n">16</td><td class="n">2,435</td>
+<td class="n">11</td>
+<td><span class="yes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span> <b>0.0 / 1.0</b></td></tr><tr><td><code class="api">Group(default_command=)</code><div class="tiny">Let a group run a default subcommand</div></td>
+<td><span class="pill sage">command-lifecycle</span></td>
+<td class="n">6</td><td class="n">9</td><td class="n">2,434</td>
+<td class="n">9</td>
+<td><span class="yes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span> <b>0.0 / 1.0</b></td></tr></table></div>
+<div class="row foot-notes">
+  <div class="card t-paper small"><b>fail→pass</b> = hidden feature tests that fail at base and pass with the reference patch.</div>
+  <div class="card t-paper small"><b>pass→pass</b> = every test passing before and after. One failure zeroes the reward.</div>
+  <div class="card t-paper small"><b>Harbor</b>: real <code>harbor run</code> jobs. Empty patch scores 0.0, reference scores 1.0.</div>
+</div>
+</div><div class="ft"><span>Innodata AI Hackathon · Track 1</span><span>05 / 12</span></div></section><section class="slide " aria-label="Slide 6"><div class="rh"><span class="wm">Proving Ground</span><span class="sec">Novelty</span></div><div class="body">
+<h2 class="title">4 look-alike ideas blocked <span class="k l">before a line of code</span>.</h2>
+<p class="lede">The brief says the feature must not exist upstream. We check that twice, with two gates that fail in
+different ways, so one catches what the other misses.</p>
+<div class="nov">
+  <div class="gates">
+    <div class="card t-lav"><div class="ih"><span class="ibadge lav"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg></span><h3>Gate 1 · Novelty critic</h3></div>
+      <p class="small">A second model pass reads Click's full <b>CHANGES.md on upstream main</b>, including unreleased work, plus the API map, and must quote its evidence.</p></div>
+    <div class="card t-amber"><div class="ih"><span class="ibadge amber"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><h3>Gate 2 · Name leak check</h3></div>
+      <p class="small"><code>git grep -w</code> for every new public name on the <b>base commit</b> and on <b>upstream main</b>. No model involved.</p></div>
+    <div class="card t-sage"><div class="ih"><span class="ibadge sage"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg></span><h3>Gate 3 · Tests on upstream</h3></div>
+      <p class="small">The prover runs each task's hidden tests against upstream main: none may pass (prover slide).</p></div>
+  </div>
+  <div class="rejs"><div class="card t-rose"><div class="ih"><span class="no"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span><h3><code>enum-choice-param-type</code></h3></div>
+<p class="small">CHANGES.md: Choice is now generic and supports any iterable value. This allows you to use enums and other non-str values. #2796</p></div><div class="card t-rose"><div class="ih"><span class="no"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span><h3><code>option-deprecation-flag</code></h3></div>
+<p class="small">CHANGES.md: deprecated: bool | str can now be used on options and arguments. #2263 #2271</p></div><div class="card t-rose"><div class="ih"><span class="no"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span><h3><code>case-insensitive-options</code></h3></div>
+<p class="small">API map: Context(token_normalize_func=...) normalises option and command names, e.g. str.lower</p></div><div class="card t-amber"><div class="ih"><span class="mid"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><h3><code>option-show-envvar-help</code></h3></div>
+<p class="small">Critic said "new". <b>git grep</b> found <code>show_envvar</code> already in <code>src/click/core.py</code>.</p></div></div>
+</div>
+</div><div class="ft"><span>Innodata AI Hackathon · Track 1</span><span>06 / 12</span></div></section><section class="slide " aria-label="Slide 7"><div class="rh"><span class="wm">Proving Ground</span><span class="sec">Inside a task</span></div><div class="body">
+<h2 class="title">Every requirement is <span class="k">stated, implemented and tested</span>.</h2>
+<div class="anat">
+  <div class="card t-paper tree"><h3>Harbor 0.25 package</h3>
+<pre class="code">tasks/option-conflicts-with/
+├─ instruction.md      <span class="hl">← the only file the agent sees</span>
+├─ task.toml           schema 1.4 · base_commit cf19179e…
+├─ environment/
+│  └─ Dockerfile       python:3.12-slim@sha256 · pytest 9.0.2
+├─ solution/
+│  ├─ solution.patch   made by git diff, so it always applies
+│  └─ solve.sh
+└─ tests/
+   ├─ test.sh · grade.py · pg_collect.py
+   ├─ fail_to_pass.json   (10)
+   ├─ pass_to_pass.json   (2,434)
+   └─ feature/test_pg_option_conflicts_with.py</pre></div>
+  <div class="trace">
+    <div class="card t-lav"><span class="pill lav">instruction.md</span><p class="req"><b>R2.</b> When an option with <code>conflicts_with</code> is given explicitly and any of the named options is also given explicitly, the command fails with a usage error (exit code 2) and the message <code>Option &#x27;&lt;a&gt;&#x27; cannot be used together with &#x27;&lt;b&gt;&#x27;.</code> Here <code>&lt;a&gt;</code> is the first declared flag of the option that declares the conflict and <code>&lt;b&gt;</code> is the first declared flag of the conflicting option. The order of the options on the command line does not matter.</p></div>
+    <div class="arrow-down hand">↓ implemented as search/replace edits → solution.patch</div>
+    <div class="card t-sage"><span class="pill sage">hidden tests</span>
+<pre class="code">def test_r2_conflict_is_usage_error_any_order(args): …
+def test_r2_conflict_declared_on_one_side_only(): …</pre></div>
+    <div class="card t-amber small"><b>Traceability check:</b> every <b>R<i>n</i></b> needs a <code>test_r&lt;n&gt;_…</code> and every test must name a requirement, or the task is sent back for repair.</div>
+  </div>
+</div>
+</div><div class="ft"><span>Innodata AI Hackathon · Track 1</span><span>07 / 12</span></div></section><section class="slide " aria-label="Slide 8"><div class="rh"><span class="wm">Proving Ground</span><span class="sec">Validation</span></div><div class="body">
+<h2 class="title">Validated the same way it will be graded.</h2>
+<div class="val">
+  <div>
+    <div class="tbl"><table><tr><th>Task</th><th>harbor lint</th><th>nop</th><th>oracle</th><th>oracle f2p</th></tr><tr><td><code class="api">click.ByteSize</code></td>
+<td><span class="yes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span></td><td class="n"><b>0.0</b></td>
+<td class="n"><b>1.0</b></td><td class="n">30/30</td></tr><tr><td><code class="api">Option(conflicts_with=)</code></td>
+<td><span class="yes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span></td><td class="n"><b>0.0</b></td>
+<td class="n"><b>1.0</b></td><td class="n">10/10</td></tr><tr><td><code class="api">Command(examples=)</code></td>
+<td><span class="yes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span></td><td class="n"><b>0.0</b></td>
+<td class="n"><b>1.0</b></td><td class="n">10/10</td></tr><tr><td><code class="api">Path(allowed_extensions=)</code></td>
+<td><span class="yes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span></td><td class="n"><b>0.0</b></td>
+<td class="n"><b>1.0</b></td><td class="n">16/16</td></tr><tr><td><code class="api">Group(default_command=)</code></td>
+<td><span class="yes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span></td><td class="n"><b>0.0</b></td>
+<td class="n"><b>1.0</b></td><td class="n">9/9</td></tr></table></div>
+    <p class="hand cap">real <code>harbor run</code> jobs, logs in evidence/jobs/</p>
+  </div>
+  <div class="vcards">
+    <div class="card t-blue"><div class="ih"><span class="ibadge blue"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><h3>Separate verifier container</h3></div>
+      <p class="small">A collect hook saves the agent's code changes as a patch (tests excluded) and the verifier applies it to a fresh
+      checkout. The agent never sees the hidden tests and can't edit the existing ones. <b>harbor lint</b> is clean.</p></div>
+    <div class="card t-sage"><div class="ih"><span class="ibadge sage"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 4-2.4M19 13a10 10 0 0 0-3-2"/><circle cx="12" cy="19.5" r=".8"/></svg></span><h3>Offline and pinned</h3></div>
+      <p class="small">Outcomes are derived inside <code>docker run --network none</code>. Digest-pinned image, pinned pytest, click at a fixed commit.</p></div>
+    <div class="card t-amber"><div class="ih"><span class="ibadge amber"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M6 20h12M4 9l4-4h8l4 4M4 9l-2 5a3 3 0 0 0 4 0zM20 9l-2 5a3 3 0 0 0 4 0z"/></svg></span><h3>Reward exactly as specified</h3></div>
+      <p class="small"><code>reward = 0</code> if any pass→pass test fails, else <code>passed f2p / total f2p</code>. Written by our <code>grade.py</code>.</p></div>
+  </div>
+</div>
+</div><div class="ft"><span>Innodata AI Hackathon · Track 1</span><span>08 / 12</span></div></section><section class="slide " aria-label="Slide 9"><div class="rh"><span class="wm">Proving Ground</span><span class="sec">Quality gates</span></div><div class="body">
+<h2 class="title">Nothing ships until <span class="k s">every gate is green</span>.</h2>
+<p class="lede">Each task is built in a staging folder. It is published to <code>tasks/</code> only after it clears every gate.
+Any gate that objects sends a normalised pytest excerpt back to the model for another round, up to four.</p>
+<div class="gates2">
+  <ol class="glad">
+    <li class="card t-amber"><b>1</b><div><h3>Static checks</h3><p class="small">Every requirement has a test and every test names one. No network, sleeps or stray file writes in tests.</p></div></li>
+    <li class="card t-sage"><b>2</b><div><h3>Docker validation</h3><p class="small">Full Click suite at base and with the patch, <code>--network none</code>. Derives fail→pass and pass→pass.</p></div></li>
+    <li class="card t-blue"><b>3</b><div><h3>Harbor matrix</h3><p class="small"><code>harbor lint</code>, then real runs: nop must score 0.0 and oracle 1.0.</p></div></li>
+    <li class="card t-lav"><b>4</b><div><h3>Prover</h3><p class="small">Mutation testing and scripted agents, no model involved (next slide).</p></div></li>
+  </ol>
+  <div class="gstats">
+    <div class="card ink-card gs"><b>5/5</b><span>tasks published, every gate green</span></div>
+    <div class="card ink-card gs"><b>0</b><span>regressions across 12,171 pass→pass tests</span></div>
+    <div class="card ink-card gs"><b>75/75</b><span>hidden tests solved by the reference patch</span></div>
+  </div>
+</div>
+</div><div class="ft"><span>Innodata AI Hackathon · Track 1</span><span>09 / 12</span></div></section><section class="slide " aria-label="Slide 10"><div class="rh"><span class="wm">Proving Ground</span><span class="sec">Prover</span></div><div class="body">
+<h2 class="title">Then we try to <span class="k r">break</span> each task, without any model.</h2>
+<p class="lede"><code>python pg/prove.py</code> mutates the lines the reference patch added and grades scripted agents with the
+task's own <code>test.sh</code>. Shown: its run on <code>Option(conflicts_with=)</code>; <code>python pg/prove.py</code> runs it on every task.</p>
+
+<div class="prov">
+  <div class="card t-sage"><div class="ih"><span class="ibadge sage lg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 19a1.4 1.4 0 0 0 1.2 2h12.6a1.4 1.4 0 0 0 1.2-2L14 9V3"/><path d="M7.5 15h9"/></svg></span><h3>Mutation testing</h3></div>
+    <div class="stat"><span class="n">27/27</span><span class="d">mutants of the reference patch caught by the hidden tests</span></div>
+    <div class="tbl mini-t"><table><tr><th>operator</th><th>made</th><th>killed</th></tr><tr><td>delete-statement</td><td class='n'>7</td><td class='n'>7</td></tr><tr><td>negate-comparison</td><td class='n'>6</td><td class='n'>6</td></tr><tr><td>negate-if</td><td class='n'>5</td><td class='n'>5</td></tr><tr><td>swap-and-or</td><td class='n'>3</td><td class='n'>3</td></tr><tr><td>drop-not</td><td class='n'>2</td><td class='n'>2</td></tr><tr><td>empty-string</td><td class='n'>2</td><td class='n'>2</td></tr><tr><td>int-plus-one</td><td class='n'>2</td><td class='n'>2</td></tr></table></div></div>
+  <div class="card t-paper ladder-card"><div class="ih"><span class="ibadge amber lg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg></span><h3>Scripted agents through the real verifier</h3></div>
+    <div class="ladder">
+      <div class="rung z"><b>0.0</b><span>nop</span><i>empty patch</i></div>
+      <div class="rung p"><b>0.4</b><span>partial</span><i>4/10 f2p pass</i></div>
+      <div class="rung o"><b>1.0</b><span>oracle</span><i>reference patch</i></div>
+      <div class="rung z"><b>0.0</b><span>saboteur</span><i>solution + 1 regression</i></div>
+    </div>
+    <ul class="tick sage small">
+      <li><b>Absent upstream:</b> 0 of 10 hidden tests pass on click main <code>08b803cf</code>.</li>
+      <li><b>Repeatable:</b> two oracle gradings, byte-identical per-test results (SHA-256).</li>
+      <li><b>Partial credit works:</b> the mutant closest to half-correct passes 4 of 10 hidden tests and earns exactly 0.4.</li>
+      <li><b>Regression gate works:</b> the saboteur ships the full solution but changes Click's <code>Error:</code> prefix. Existing tests break, so the reward is 0.0.</li>
+    </ul></div>
+</div>
+</div><div class="ft"><span>Innodata AI Hackathon · Track 1</span><span>10 / 12</span></div></section><section class="slide " aria-label="Slide 11"><div class="rh"><span class="wm">Proving Ground</span><span class="sec">Reproduce</span></div><div class="body">
+<h2 class="title">Anyone can rerun it: <span class="k s">no keys, no network, no money</span>.</h2>
+<div class="repro">
+  <div class="screen"><div class="bar"><i></i><i></i><i></i><span>terminal</span></div>
+<pre class="term">$ git clone https://github.com/pallets/click workspace/click
+$ git -C workspace/click checkout cf19179e8e2f…
+$ python pg/run.py --llm mock
+LLM backend: mock
+[1/4] ideating candidate features
+      9 ideas from mock/scripted-fixtures; 4 rejected
+[2/4] generating tasks until 5 validate
+[3/4] Harbor validation matrix (lint, nop=0.0, oracle=1.0)
+[4/4] 5 tasks built, 5 pass the Harbor matrix
+$ python pg/prove.py      # mutation · agents · upstream
+$ python pg/report.py     # evidence report</pre></div>
+  <div class="rcol">
+    <div class="card t-lav"><div class="ih"><span class="ibadge lav"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/></svg></span><h3>Mock model, disclosed</h3></div>
+      <p class="small">The submitted run uses deterministic, hand-authored model answers (<code>pg/mock/</code>, written with
+      Claude Code) so judges reproduce it byte-for-byte offline. Everything after the model call is real.</p></div>
+    <div class="card t-amber"><div class="ih"><span class="ibadge amber"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7 10l3 2.5L7 15M12.5 15H17"/></svg></span><h3>Live mode is one flag</h3></div>
+      <p class="small">Add a free <code>GEMINI_API_KEY</code> and run <code>--llm live</code>. Responses go into a content-addressed cache,
+      so a live run replays with <code>PG_REPLAY=1</code>. <code>samples/live-gemini/</code> holds a live-generated task that also passes Harbor.</p></div>
+    <div class="tbl"><table>
+      <tr><th>Layer</th><th>Choice</th></tr>
+      <tr><td>Pipeline</td><td>Python 3.12, stdlib only</td></tr>
+      <tr><td>Tasks</td><td>Harbor 0.25.0, schema 1.4, separate verifier</td></tr>
+      <tr><td>Runtime</td><td>Docker, python:3.12-slim@sha256, pytest 9.0.2</td></tr>
+      <tr><td>Models</td><td>mock (default) · Gemini 3.5 Flash free tier</td></tr>
+      <tr><td>Built with</td><td>Claude Code (Claude Opus 5.5)</td></tr>
+    </table></div>
+  </div>
+</div>
+</div><div class="ft"><span>Innodata AI Hackathon · Track 1</span><span>11 / 12</span></div></section><section class="slide " aria-label="Slide 12"><div class="rh"><span class="wm">Proving Ground</span><span class="sec">What&#x27;s next</span></div><div class="body">
+<h2 class="title">Built to grow past five tasks.</h2>
+<div class="grid3">
+  <div class="card t-blue"><div class="ih"><span class="ibadge blue lg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg></span><h3>Model arena</h3></div>
+    <p>Run real coding agents on every task and use their solve rates to calibrate difficulty labels.</p></div>
+  <div class="card t-sage"><div class="ih"><span class="ibadge sage lg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><h3>More repositories</h3></div>
+    <p>The pipeline is repo-agnostic. zod (vitest) and jsoncpp (ctest) need only a test-runner adapter and an outcome collector.</p></div>
+  <div class="card t-peach"><div class="ih"><span class="ibadge peach lg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="7" width="8" height="12" rx="4"/><path d="M12 7V4M9 4l1.5 2M15 4l-1.5 2M4 12h4M16 12h4M5 17l3-1.5M19 17l-3-1.5M5 7l3 1.5M19 7l-3 1.5"/></svg></span><h3>Harder follow-ups</h3></div>
+    <p>A surviving mutant marks behaviour no test pins down. Turn it into a new requirement and a harder version of the task.</p></div>
+</div>
+<div class="card t-paper verify"><div class="ih"><span class="ibadge amber"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7 10l3 2.5L7 15M12.5 15H17"/></svg></span><h3>Verify any claim in this deck in five minutes</h3></div>
+<pre class="code">harbor run -p tasks/option-conflicts-with -a nop    -k 1 -o jobs --no-delete -y   # 0.0
+harbor run -p tasks/option-conflicts-with -a oracle -k 1 -o jobs --no-delete -y   # 1.0
+python pg/run.py --llm mock                                                        # the whole factory</pre></div>
+<div class="card ink-card closing">
+  <div><span class="hand light big">Proving Ground</span>
+  <p class="light-p">A task factory that only ships tasks it can prove.</p></div>
+  <div class="close-stats">
+    <div><b>48,984</b><span>test executions</span></div><div><b>12,171</b><span>regression tests</span></div>
+    <div><b>100%</b><span>Harbor matrix</span></div><div><b>₹0</b><span>cost</span></div>
+  </div>
+</div>
+</div><div class="ft"><span>Innodata AI Hackathon · Track 1</span><span>12 / 12</span></div></section>
+</main></div>
+<div class="edit-hotzone"></div><button class="edit-toggle" id="editToggle" title="Edit mode (E)">✎</button>
+<div class="deck-controls" id="pageNo"></div>
+<script>
+/* === SLIDE PRESENTATION CONTROLLER: stage scaling, keys, wheel, touch === */
+class SlidePresentation{
+  constructor(){this.slides=[...document.querySelectorAll('.slide')];this.i=0;this.stage=document.getElementById('deckStage');
+    const fit=()=>{const k=Math.min(innerWidth/1920,innerHeight/1080);this.stage.style.transform=`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`};
+    fit();addEventListener('resize',fit);
+    addEventListener('keydown',ev=>{if(ev.target.isContentEditable)return;
+      if(['ArrowRight','ArrowDown','PageDown',' '].includes(ev.key)){ev.preventDefault();this.go(this.i+1)}
+      if(['ArrowLeft','ArrowUp','PageUp'].includes(ev.key)){ev.preventDefault();this.go(this.i-1)}
+      if(ev.key==='Home')this.go(0);if(ev.key==='End')this.go(this.slides.length-1)});
+    let lock=0;addEventListener('wheel',ev=>{if(Date.now()-lock<600)return;lock=Date.now();this.go(this.i+(ev.deltaY>0?1:-1))},{passive:true});
+    let x0=null;addEventListener('touchstart',ev=>x0=ev.touches[0].clientX);
+    addEventListener('touchend',ev=>{if(x0===null)return;const dx=ev.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)this.go(this.i+(dx<0?1:-1));x0=null});
+    this.go(+(location.hash.slice(1)||1)-1)}
+  go(n){this.i=Math.max(0,Math.min(n,this.slides.length-1));
+    this.slides.forEach((s,j)=>{s.classList.toggle('active',j===this.i);s.classList.toggle('visible',j===this.i)});
+    history.replaceState(null,'','#'+(this.i+1));document.getElementById('pageNo').textContent=`${this.i+1} / ${this.slides.length}`}
+}
+const deck=new SlidePresentation();
+/* === INLINE EDITING: press E (or hover top-left) to edit, Ctrl+S downloads the edited file === */
+const tog=document.getElementById('editToggle'),hz=document.querySelector('.edit-hotzone');let editing=false,ht=null;
+function setEdit(on){editing=on;document.querySelectorAll('.slide .body').forEach(b=>b.contentEditable=on);tog.classList.toggle('active',on)}
+tog.onclick=()=>setEdit(!editing);hz.onclick=()=>setEdit(!editing);
+hz.onmouseenter=()=>{clearTimeout(ht);tog.classList.add('show')};
+hz.onmouseleave=tog.onmouseleave=()=>{ht=setTimeout(()=>{if(!editing)tog.classList.remove('show')},400)};
+tog.onmouseenter=()=>clearTimeout(ht);
+addEventListener('keydown',ev=>{if((ev.key==='e'||ev.key==='E')&&!ev.target.isContentEditable)setEdit(!editing);
+  if((ev.ctrlKey||ev.metaKey)&&ev.key==='s'){ev.preventDefault();setEdit(false);
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!DOCTYPE html>\n'+document.documentElement.outerHTML],{type:'text/html'}));a.download='index.html';a.click()}});
+</script>
+</body></html>
