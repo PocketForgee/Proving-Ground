@@ -1,0 +1,216 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Proving Ground · evidence report</title>
+<style>
+@font-face{font-family:"Nunito";src:url("../docs/assets/fonts/nunito.ttf") format("truetype");font-weight:200 1000}
+@font-face{font-family:"Caveat";src:url("../docs/assets/fonts/caveat.ttf") format("truetype");font-weight:400 700}
+@page{size:A4;margin:0}
+:root{--paper:#F7F2E8;--paper2:#EFE8DA;--card:#FFFDF8;--ink:#2B2838;--soft:#6E6878;--line:#E3DACB;
+--lav:#C9BCE6;--lavD:#6F5DA8;--sage:#BBD2AE;--sageD:#557A55;--blue:#B7CFE6;--peach:#F2C2AC;--amber:#EDCB8A;--rose:#EBC0C9;--navy:#1E2440;--danger:#B4473A;
+--lavT:#ECE6F7;--sageT:#E5EEDD;--blueT:#E3ECF5;--peachT:#FBE7DD;--amberT:#F9EBCF;--roseT:#F8E5E9;
+--r:16px 20px 15px 19px/19px 15px 20px 16px}
+*{box-sizing:border-box}
+html{background:var(--paper);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font:10.4pt/1.5 "Nunito",sans-serif;color:var(--ink);
+background-image:radial-gradient(circle,rgba(43,40,56,.10) .6px,transparent .9px);background-size:6mm 6mm}
+main{max-width:210mm;margin:0 auto;padding:14mm 12mm 16mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+h1,h2,h3,p{margin:0}
+.rh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.6px solid var(--ink);padding-bottom:2mm;margin-bottom:5mm}
+.rh .wm{font:700 19pt/1 "Caveat"}.rh .sec{font-weight:800;font-size:8.6pt;color:var(--soft)}
+section{margin-bottom:7mm}
+section.brk{break-before:page}
+h1{font-weight:1000;font-size:38pt;line-height:1;letter-spacing:-.02em}
+h2{font-weight:950;font-size:17pt;line-height:1.15;margin-bottom:2.5mm}
+h3{font-weight:900;font-size:11.5pt;line-height:1.25}
+.hand{font:700 17pt/1.1 "Caveat";color:var(--lavD)}
+.lede{font-size:11pt;margin-bottom:4mm}
+.small{font-size:9.2pt;line-height:1.45}.tiny{font-size:8.2pt;color:var(--soft);line-height:1.4}
+b{font-weight:900}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.86em;background:rgba(43,40,56,.07);padding:0 3px;border-radius:3px}
+.k{font-weight:900;background:linear-gradient(to bottom,transparent 56%,var(--amber) 56%,var(--amber) 95%,transparent 95%)}
+.k.s{background:linear-gradient(to bottom,transparent 56%,var(--sage) 56%,var(--sage) 95%,transparent 95%)}
+.card{background:var(--card);border:1.7px solid var(--ink);border-radius:var(--r);box-shadow:2px 3px 0 var(--ink);padding:3.5mm 4.5mm;break-inside:avoid}
+.t-lav{background:var(--lavT)}.t-sage{background:var(--sageT)}.t-amber{background:var(--amberT)}.t-rose{background:var(--roseT)}.t-blue{background:var(--blueT)}.t-paper{background:var(--paper2)}
+.ink{background:var(--navy);color:var(--paper)}.ink .hand{color:#CFC4EE}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm}
+.stat b{display:block;font-weight:1000;font-size:24pt;line-height:1;font-variant-numeric:tabular-nums}.stat span{font-size:8.6pt;color:#D9D4E8}
+.pill{display:inline-block;border:1.4px solid var(--ink);border-radius:99px;padding:0 2.2mm;font-weight:800;font-size:7.8pt;background:var(--card);white-space:nowrap}
+.pill.lav{background:var(--lav)}.pill.sage{background:var(--sage)}.pill.amber{background:var(--amber)}.pill.peach{background:var(--peach)}.pill.blue{background:var(--blue)}.pill.rose{background:var(--rose)}
+.tbl{border:1.7px solid var(--ink);border-radius:var(--r);box-shadow:2px 3px 0 var(--ink);overflow:hidden;background:var(--card);break-inside:avoid}
+table{border-collapse:collapse;width:100%;font-size:8.8pt}
+th{background:var(--paper2);font-weight:900;text-align:left;padding:1.6mm 2.4mm;border-bottom:1.4px solid var(--ink);font-size:8pt}
+td{padding:1.5mm 2.4mm;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.35}
+tr:last-child td{border-bottom:0}td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
+.dot{display:inline-grid;place-items:center;width:4.6mm;height:4.6mm;border-radius:50%;border:1.3px solid var(--ink);font-size:7.5pt;font-weight:900;line-height:1}
+.dot.ok{background:var(--sage)}.dot.bad{background:var(--rose)}.dot.na{background:var(--paper2);color:var(--soft)}
+ol.req{margin:2mm 0 0;padding:0;list-style:none}
+ol.req li{font-size:8.3pt;line-height:1.36;padding:.8mm 0 .8mm 7mm;position:relative;border-top:1px dashed var(--line)}
+ol.req li b{position:absolute;left:0;top:.8mm}
+.task{margin-bottom:4mm;padding:3mm 4mm}
+.task .top{display:flex;justify-content:space-between;align-items:flex-start;gap:4mm}
+.task .meta{display:grid;grid-template-columns:repeat(5,auto);gap:1mm 5mm;font-size:8pt;margin-top:1.4mm}
+.task .meta b{font-size:11pt;display:block;line-height:1.1}
+.hist{margin-top:2mm;font-size:8.6pt}
+.hist div{border:1.2px solid var(--ink);border-radius:8px 10px 7px 9px;padding:.8mm 2.4mm;margin-top:1.2mm;background:var(--card);word-break:break-word}
+.ok-t{color:var(--sageD);font-weight:900}
+ul.tick{list-style:none;padding:0;margin:0}
+ul.tick li{position:relative;padding-left:5.5mm;margin-bottom:1.6mm;font-size:9.2pt}
+ul.tick li::before{content:"";position:absolute;left:0;top:1.4mm;width:2.8mm;height:2.8mm;border:1.3px solid var(--ink);border-radius:50%;background:var(--amber)}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:2mm 0 3mm}
+.rung{border:1.5px solid var(--ink);border-radius:var(--r);box-shadow:1.5px 2.5px 0 var(--ink);padding:2mm;text-align:center}
+.rung b{display:block;font-size:19pt;font-weight:1000;line-height:1}.rung span{font-weight:900;font-size:9pt}.rung i{display:block;font-style:normal;font-size:7.6pt;color:var(--soft)}
+.rung.z{background:var(--roseT)}.rung.p{background:var(--amberT)}.rung.o{background:var(--sageT)}
+pre{font:8.6pt/1.5 Consolas,"Cascadia Mono",monospace;margin:0;white-space:pre-wrap}
+pre.term{background:var(--navy);color:#E7F2DF;border:1.7px solid var(--ink);border-radius:var(--r);box-shadow:2px 3px 0 var(--ink);padding:3.5mm 4.5mm}
+.foot{margin-top:6mm;border-top:1.4px dashed var(--line);padding-top:2mm;display:flex;justify-content:space-between;font-size:8pt;color:var(--soft);font-weight:700}
+</style></head><body><main>
+<section><div class="rh"><span class="wm">Proving Ground</span><span class="sec">Evidence report</span></div>
+<h1>Proving Ground</h1>
+<p class="hand" style="margin:1.5mm 0 3mm">evidence report for the submitted run</p>
+<p class="lede">Repository <b>pallets/click 8.5.1</b> at <code>cf19179e8e2fd54c601378cec9e0d21bb12b6fb1</code>. LLM backend: <b>mock</b>.
+Every number in this report is read from <code>evidence/run_summary.json</code>, the task folders in <code>tasks/</code>
+and <code>evidence/proof/</code> by <code>pg/report.py</code>.</p>
+<div class="card ink g4" style="margin-bottom:4mm">
+<div class="stat"><b>48,984</b><span>test executions certify the 5 tasks</span></div>
+<div class="stat"><b>12,171</b><span>regression tests guard every reward</span></div>
+<div class="stat"><b>100%</b><span>Harbor matrix: 10/10 runs exactly as expected</span></div>
+<div class="stat"><b>75/75</b><span>hidden tests solved by the reference patch</span></div>
+<div class="stat"><b>26/26</b><span>requirements traced to a named hidden test</span></div>
+<div class="stat"><b>47</b><span>hidden test functions across the tasks</span></div>
+<div class="stat"><b>100%</b><span>mutants killed (27/27, deep-dive task)</span></div>
+<div class="stat"><b>₹0</b><span>to rerun: no API key, network off</span></div>
+</div>
+<div class="card t-lav small"><h3>Model disclosure</h3>
+<p>This run used the <b>mock model</b> backend (<code>pg/mock/</code>): deterministic, hand-authored model answers written
+with Claude Code, so judges can rerun the pipeline offline and get the same result. Everything after the model call is real: git, Docker with networking off,
+the full Click test suite and Harbor 0.25. Set <code>GEMINI_API_KEY</code> and pass <code>--llm live</code> to generate
+with Gemini instead.</p></div>
+<h2 style="margin-top:5mm">Results</h2>
+<div class="tbl"><table><tr><th>Task</th><th>Axis</th><th>Reqs</th><th>f2p</th><th>p2p</th><th>Test fns</th><th>Lint</th><th>nop</th><th>oracle</th></tr><tr><td><b>byte-size-param-type</b><div class="tiny">Add a ByteSize parameter type</div></td>
+<td><span class="pill sage">new-input-parsing</span></td>
+<td class="n">6</td><td class="n">30</td><td class="n">2,434</td>
+<td class="n">9</td><td><span class="dot ok">✓</span></td>
+<td class="n">0.0</td><td class="n">1.0</td></tr><tr><td><b>option-conflicts-with</b><div class="tiny">Declare mutually exclusive options with conflicts_with</div></td>
+<td><span class="pill lav">cross-parameter-rules</span></td>
+<td class="n">4</td><td class="n">10</td><td class="n">2,434</td>
+<td class="n">8</td><td><span class="dot ok">✓</span></td>
+<td class="n">0.0</td><td class="n">1.0</td></tr><tr><td><b>command-examples-section</b><div class="tiny">Show usage examples in command help</div></td>
+<td><span class="pill blue">output-rendering</span></td>
+<td class="n">5</td><td class="n">10</td><td class="n">2,434</td>
+<td class="n">10</td><td><span class="dot ok">✓</span></td>
+<td class="n">0.0</td><td class="n">1.0</td></tr><tr><td><b>path-allowed-extensions</b><div class="tiny">Restrict click.Path to allowed file extensions</div></td>
+<td><span class="pill peach">existing-behaviour-change</span></td>
+<td class="n">5</td><td class="n">16</td><td class="n">2,435</td>
+<td class="n">11</td><td><span class="dot ok">✓</span></td>
+<td class="n">0.0</td><td class="n">1.0</td></tr><tr><td><b>group-default-command</b><div class="tiny">Let a group run a default subcommand</div></td>
+<td><span class="pill amber">command-lifecycle</span></td>
+<td class="n">6</td><td class="n">9</td><td class="n">2,434</td>
+<td class="n">9</td><td><span class="dot ok">✓</span></td>
+<td class="n">0.0</td><td class="n">1.0</td></tr></table></div>
+<p class="tiny" style="margin-top:2mm"><b>f2p</b>: hidden tests that fail at the base commit and pass with the reference patch.
+<b>p2p</b>: existing tests that pass before and after; one failure sets the reward to 0. <b>nop / oracle</b>: rewards from real
+<code>harbor run</code> jobs (logs in <code>evidence/jobs/</code>), expected 0.0 and 1.0. <b>Test executions</b>: the full suite at the base commit and with each
+reference patch, plus every test graded in the Harbor runs.</p>
+</section><section class="brk"><div class="rh"><span class="wm">Proving Ground</span><span class="sec">Ideation and novelty</span></div>
+<h2>Every idea, and the gate that judged it</h2>
+<p class="lede">Ideas are checked twice before any code is written. The <b>novelty critic</b> (a second model call)
+compares each idea with Click's upstream CHANGES.md and the public API map, and must quote its evidence. The
+<b>name leak check</b> runs <code>git grep -w</code> for every new public name on the base commit and on upstream main.
+The selector then keeps one surviving idea per behaviour axis.</p>
+<div class="tbl"><table><tr><th style="width:30%">Idea</th><th>Axis</th><th>Verdict</th><th>Evidence</th></tr><tr><td><b>byte-size-param-type</b><div class='tiny'>Add a ByteSize parameter type</div></td><td><span class='pill sage'>new-input-parsing</span></td><td><span class="pill sage">built</span></td><td class='small'>Published as <code>tasks/byte-size-param-type</code>.</td></tr><tr><td><b>option-conflicts-with</b><div class='tiny'>Declare mutually exclusive options with conflicts_with</div></td><td><span class='pill lav'>cross-parameter-rules</span></td><td><span class="pill sage">built</span></td><td class='small'>Published as <code>tasks/option-conflicts-with</code>.</td></tr><tr><td><b>command-examples-section</b><div class='tiny'>Show usage examples in command help</div></td><td><span class='pill blue'>output-rendering</span></td><td><span class="pill sage">built</span></td><td class='small'>Published as <code>tasks/command-examples-section</code>.</td></tr><tr><td><b>path-allowed-extensions</b><div class='tiny'>Restrict click.Path to allowed file extensions</div></td><td><span class='pill peach'>existing-behaviour-change</span></td><td><span class="pill sage">built</span></td><td class='small'>Published as <code>tasks/path-allowed-extensions</code>.</td></tr><tr><td><b>group-default-command</b><div class='tiny'>Let a group run a default subcommand</div></td><td><span class='pill amber'>command-lifecycle</span></td><td><span class="pill sage">built</span></td><td class='small'>Published as <code>tasks/group-default-command</code>.</td></tr><tr><td><b>enum-choice-param-type</b><div class='tiny'>Add an EnumChoice parameter type</div></td><td><span class='pill sage'>new-input-parsing</span></td><td><span class="pill rose">novelty critic</span></td><td class='small'>CHANGES.md: <code>Choice</code> is now generic and supports any iterable value. This allows you to use enums and other non-<code>str</code> values. #2796</td></tr><tr><td><b>option-deprecation-flag</b><div class='tiny'>Mark options as deprecated</div></td><td><span class='pill blue'>output-rendering</span></td><td><span class="pill rose">novelty critic</span></td><td class='small'>CHANGES.md: <code>deprecated: bool | str</code> can now be used on options and arguments. #2263 #2271</td></tr><tr><td><b>case-insensitive-options</b><div class='tiny'>Case-insensitive option and command names</div></td><td><span class='pill amber'>command-lifecycle</span></td><td><span class="pill rose">novelty critic</span></td><td class='small'>API map: Context(token_normalize_func=...) normalises option and command names, e.g. str.lower</td></tr><tr><td><b>option-show-envvar-help</b><div class='tiny'>Show the environment variable of an option in help</div></td><td><span class='pill blue'>output-rendering</span></td><td><span class="pill rose">name leak check</span></td><td class='small'><code>show_envvar</code> already exists at the base commit (found by git grep -w).</td></tr></table></div>
+</section><section class="brk"><div class="rh"><span class="wm">Proving Ground</span><span class="sec">The tasks</span></div>
+<h2>The 5 tasks</h2>
+<p class="lede">Each task asks for a new public feature. The agent sees only <code>instruction.md</code>; the requirements
+below are copied from it. Every requirement <b>R<i>n</i></b> has at least one hidden test named <code>test_r&lt;n&gt;_…</code>.</p>
+<div class="card task">
+<div class="top"><div><h3>Add a ByteSize parameter type</h3><div class="tiny"><code>tasks/byte-size-param-type</code> · changes <code>src/click/__init__.py</code>, <code>src/click/types.py</code></div></div>
+<span class="pill sage">new-input-parsing</span></div>
+<p class="small" style="margin-top:1.6mm">Users can declare type=click.ByteSize() and receive an int number of bytes from inputs like &#x27;10MB&#x27; or &#x27;1.5GiB&#x27;. Decimal units are powers of 1000, binary units powers of 1024; invalid sizes are usage errors.</p>
+<ol class="req"><li><b>R1.</b> Expose a new parameter type <code>click.ByteSize</code> (importable as <code>from click import ByteSize</code>). Its <code>name</code> is <code>&quot;size&quot;</code> and <code>repr(ByteSize())</code> is <code>&quot;ByteSize&quot;</code>.</li><li><b>R2.</b> It converts a string <code>&lt;number&gt;&lt;unit&gt;</code> into an <code>int</code> number of bytes. <code>&lt;number&gt;</code> is an unsigned integer or a decimal with digits on both sides of the point (<code>10</code>, <code>1.5</code>). <code>&lt;unit&gt;</code> is matched case-insensitively and may be separated from the number by spaces. Surrounding whitespace is ignored.</li><li><b>R3.</b> Supported units: no unit or <code>B</code> = 1 byte; decimal units <code>KB</code>, <code>MB</code>, <code>GB</code>, <code>TB</code> are powers of 1000; binary units <code>KiB</code>, <code>MiB</code>, <code>GiB</code>, <code>TiB</code> are powers of 1024. Examples: <code>&quot;512&quot;</code> is <code>512</code>, <code>&quot;10KB&quot;</code> is <code>10000</code>, <code>&quot;1.5 MiB&quot;</code> is <code>1572864</code>, <code>&quot;2gb&quot;</code> is <code>2000000000</code>. Decimal arithmetic is exact (<code>&quot;0.1MB&quot;</code> is <code>100000</code>).</li><li><b>R4.</b> If the value is already a non-negative <code>int</code> (not a <code>bool</code>), it is returned unchanged, so <code>default=1024</code> works.</li><li><b>R5.</b> Any other value is rejected as a bad parameter with the message <code>&#x27;&lt;value&gt;&#x27; is not a valid byte size.</code> (the original value in <code>repr</code> form). On the command line this is a usage error with exit code 2. This includes the empty string, negative numbers, unknown units (<code>&quot;10XB&quot;</code>), numbers without digits before the point (<code>&quot;.5MB&quot;</code>), malformed numbers (<code>&quot;1.2.3&quot;</code>) and sizes that are not a whole number of bytes (<code>&quot;1.5B&quot;</code>).</li><li><b>R6.</b> In help output, an option using this type shows the metavar <code>SIZE</code>.</li></ol>
+<div class="meta"><div><b>30</b>fail→pass</div><div><b>2,434</b>pass→pass</div>
+<div><b>0.0</b>Harbor nop</div><div><b>1.0</b>Harbor oracle</div>
+<div><b>30/30</b>oracle f2p</div></div>
+
+</div><div class="card task">
+<div class="top"><div><h3>Declare mutually exclusive options with conflicts_with</h3><div class="tiny"><code>tasks/option-conflicts-with</code> · changes <code>src/click/core.py</code></div></div>
+<span class="pill lav">cross-parameter-rules</span></div>
+<p class="small" style="margin-top:1.6mm">click.option gains conflicts_with=[names]. If an option and a named option are both given explicitly (command line or env var) the command fails with a usage error naming both flags; defaults never conflict.</p>
+<ol class="req"><li><b>R1.</b> <code>click.Option</code> (and therefore the <code>@click.option</code> decorator) accepts a new keyword argument <code>conflicts_with</code>. It takes the name of another parameter (the Python name, for example <code>&quot;xml&quot;</code>) or a sequence of such names. The value is stored as the attribute <code>option.conflicts_with</code>, always a <code>tuple</code> of strings. The default is an empty tuple.</li><li><b>R2.</b> When an option with <code>conflicts_with</code> is given explicitly and any of the named options is also given explicitly, the command fails with a usage error (exit code 2) and the message <code>Option &#x27;&lt;a&gt;&#x27; cannot be used together with &#x27;&lt;b&gt;&#x27;.</code> Here <code>&lt;a&gt;</code> is the first declared flag of the option that declares the conflict and <code>&lt;b&gt;</code> is the first declared flag of the conflicting option. The order of the options on the command line does not matter.</li><li><b>R3.</b> &quot;Given explicitly&quot; means the value came from the command line or from an environment variable. Values from a <code>default</code> or from the context&#x27;s <code>default_map</code> never cause a conflict, and using only one of the options is always allowed.</li><li><b>R4.</b> Options that declare conflicts are checked in the command&#x27;s parameter declaration order, and only the first conflict found is reported. For an option that names several conflicting options, the error names the first given one in declaration order. The conflict is reported before the command callback runs, so the callback is not invoked.</li></ol>
+<div class="meta"><div><b>10</b>fail→pass</div><div><b>2,434</b>pass→pass</div>
+<div><b>0.0</b>Harbor nop</div><div><b>1.0</b>Harbor oracle</div>
+<div><b>10/10</b>oracle f2p</div></div>
+<p class="tiny" style="margin-top:1.6mm"><b>Prover:</b> mutation 27/27 killed · partial 0.4 · saboteur 0.0 · all 8 checks pass</p>
+</div><div class="card task">
+<div class="top"><div><h3>Show usage examples in command help</h3><div class="tiny"><code>tasks/command-examples-section</code> · changes <code>src/click/core.py</code></div></div>
+<span class="pill blue">output-rendering</span></div>
+<p class="small" style="margin-top:1.6mm">Commands accept examples=[args or (args, description)]. Help gets an Examples: section after options and before the epilog, each line &#x27;$ &lt;command path&gt; &lt;args&gt;&#x27; with an optional indented description.</p>
+<ol class="req"><li><b>R1.</b> <code>click.Command</code> and <code>click.Group</code> (and so the <code>@click.command</code>, <code>@click.group</code> and <code>@group.command</code> decorators) accept a new keyword argument <code>examples</code>. It is a sequence whose items are either a string of example arguments, or a <code>(arguments, description)</code> tuple. The value is stored as the attribute <code>command.examples</code>, always a <code>list</code>. The default is an empty list.</li><li><b>R2.</b> When a command has examples, its help page contains a section with the heading <code>Examples:</code>. The section comes after the options (and, for groups, after the commands list) and before the epilog. If the command has no examples, no such section is shown and the help page is unchanged.</li><li><b>R3.</b> Each example is shown on its own line, indented by two spaces, as <code>$ </code> followed by the full command path (as in the usage line, for example <code>cli sub</code>), a space, and the example arguments. If the arguments string is empty, the line is just <code>$ </code> and the command path, with no trailing space. The arguments are written as given and are never re-wrapped.</li><li><b>R4.</b> For a <code>(arguments, description)</code> tuple, the description is shown on the lines after the example, indented by four spaces and wrapped to the help width like other help text.</li><li><b>R5.</b> Examples are shown in the order they were given.</li></ol>
+<div class="meta"><div><b>10</b>fail→pass</div><div><b>2,434</b>pass→pass</div>
+<div><b>0.0</b>Harbor nop</div><div><b>1.0</b>Harbor oracle</div>
+<div><b>10/10</b>oracle f2p</div></div>
+
+</div><div class="card task">
+<div class="top"><div><h3>Restrict click.Path to allowed file extensions</h3><div class="tiny"><code>tasks/path-allowed-extensions</code> · changes <code>src/click/types.py</code></div></div>
+<span class="pill peach">existing-behaviour-change</span></div>
+<p class="small" style="margin-top:1.6mm">click.Path gains allowed_extensions=(&#x27;.json&#x27;, ...). Values whose file name does not end with an allowed extension (case-insensitive) are rejected before other checks; &#x27;-&#x27; with allow_dash is exempt.</p>
+<ol class="req"><li><b>R1.</b> <code>click.Path</code> accepts a new keyword argument <code>allowed_extensions</code>, a sequence of allowed extensions such as <code>(&quot;.json&quot;, &quot;.yaml&quot;)</code>. It is stored as the attribute <code>allowed_extensions</code>: a <code>tuple</code> of strings, or <code>None</code> when not given. The default is <code>None</code>, which means no extension check, so existing behaviour is unchanged.</li><li><b>R2.</b> Every extension must start with a dot. Otherwise <code>click.Path</code> raises <code>ValueError</code> when it is created, with the message <code>Path extensions must start with &#x27;.&#x27;: &#x27;&lt;extension&gt;&#x27;.</code> (the first invalid extension in <code>repr</code> form).</li><li><b>R3.</b> When <code>allowed_extensions</code> is set, a value is accepted only if its file name ends with one of the extensions. The comparison is case-insensitive and multi-part extensions work (<code>&quot;.tar.gz&quot;</code> accepts <code>backup.TAR.GZ</code>). The check applies whether or not the path exists, and runs before any other check (such as <code>exists=True</code>).</li><li><b>R4.</b> A rejected value is a bad parameter with the message <code>&lt;Name&gt; &#x27;&lt;value&gt;&#x27; does not have an allowed extension (&lt;list&gt;).</code> where <code>&lt;Name&gt;</code> is the type&#x27;s capitalised name as used in Click&#x27;s other path errors (<code>Path</code>, <code>File</code> or <code>Directory</code>), <code>&lt;value&gt;</code> is the value as given and <code>&lt;list&gt;</code> is the allowed extensions joined with <code>, </code>, in the given order. On the command line this is a usage error with exit code 2.</li><li><b>R5.</b> The single dash <code>-</code> accepted by <code>allow_dash=True</code> is never subject to the extension check.</li></ol>
+<div class="meta"><div><b>16</b>fail→pass</div><div><b>2,435</b>pass→pass</div>
+<div><b>0.0</b>Harbor nop</div><div><b>1.0</b>Harbor oracle</div>
+<div><b>16/16</b>oracle f2p</div></div>
+
+</div><div class="card task">
+<div class="top"><div><h3>Let a group run a default subcommand</h3><div class="tiny"><code>tasks/group-default-command</code> · changes <code>src/click/core.py</code></div></div>
+<span class="pill amber">command-lifecycle</span></div>
+<p class="small" style="margin-top:1.6mm">click.group gains default_command=&#x27;name&#x27;. Invoking the group without a subcommand runs that subcommand after the group callback; no_args_is_help defaults to False and the usage line marks the command as optional.</p>
+<ol class="req"><li><b>R1.</b> <code>click.Group</code> (and so the <code>@click.group</code> and <code>@group.group</code> decorators) accepts a new keyword argument <code>default_command</code>, the name of a subcommand. It is stored as the attribute <code>group.default_command</code>. The default is <code>None</code>, which keeps the current behaviour.</li><li><b>R2.</b> When a group with a <code>default_command</code> is invoked without a subcommand, Click invokes the named subcommand as if the user had typed its name with no further arguments. Group options given before it are still processed, the group callback runs first, and <code>ctx.invoked_subcommand</code> is the default command&#x27;s name. This also works for groups with <code>chain=True</code>.</li><li><b>R3.</b> When <code>default_command</code> is set and <code>no_args_is_help</code> is not given, <code>no_args_is_help</code> defaults to <code>False</code>, so running the group with no arguments runs the default command. An explicit <code>no_args_is_help=True</code> still shows the help page.</li><li><b>R4.</b> If <code>default_command</code> names a command the group does not have, invoking the group without a subcommand fails with the usual usage error <code>No such command &#x27;&lt;name&gt;&#x27;.</code> and exit code 2.</li><li><b>R5.</b> Giving a subcommand explicitly behaves exactly as before. <code>default_command</code> takes precedence over <code>invoke_without_command=True</code> when no subcommand is given.</li><li><b>R6.</b> Because the subcommand becomes optional, the usage line of a group with a <code>default_command</code> shows the subcommand metavar in brackets, like <code>invoke_without_command=True</code> does: <code>[COMMAND] [ARGS]...</code> (or <code>[COMMAND1] [ARGS]... [COMMAND2 [ARGS]...]...</code> in chain mode). A custom <code>subcommand_metavar</code> is used unchanged.</li></ol>
+<div class="meta"><div><b>9</b>fail→pass</div><div><b>2,434</b>pass→pass</div>
+<div><b>0.0</b>Harbor nop</div><div><b>1.0</b>Harbor oracle</div>
+<div><b>9/9</b>oracle f2p</div></div>
+
+</div></section><section class="brk"><div class="rh"><span class="wm">Proving Ground</span><span class="sec">Prover</span></div>
+<h2>Deep dive: trying to break a task</h2>
+<p class="lede"><code>pg/prove.py</code> uses no model. It mutates only the lines the reference patch added (10 AST operators)
+and grades each mutant with the hidden tests. It then grades four scripted agents through the task's own
+<code>tests/test.sh</code>: <b>nop</b> (no change), <b>oracle</b> (reference patch), <b>partial</b> (the mutant whose reward is
+closest to 0.5) and <b>saboteur</b> (reference patch plus a change to Click's <code>Error:</code> prefix, which breaks
+existing tests).</p>
+<h3 style="margin-bottom:2mm"><code>option-conflicts-with</code></h3>
+<div class="ladder">
+<div class="rung z"><b>0.0</b><span>nop</span><i>empty patch</i></div>
+<div class="rung p"><b>0.4</b><span>partial</span><i>4/10 f2p pass</i></div>
+<div class="rung o"><b>1.0</b><span>oracle</span><i>reference patch</i></div>
+<div class="rung z"><b>0.0</b><span>saboteur</span><i>solution + 1 regression</i></div></div>
+<div class="g2"><div class="tbl"><table><tr><th>Mutation operator</th><th>made</th><th>killed</th></tr><tr><td>delete-statement</td><td class='n'>7</td><td class='n'>7</td></tr><tr><td>negate-comparison</td><td class='n'>6</td><td class='n'>6</td></tr><tr><td>negate-if</td><td class='n'>5</td><td class='n'>5</td></tr><tr><td>swap-and-or</td><td class='n'>3</td><td class='n'>3</td></tr><tr><td>drop-not</td><td class='n'>2</td><td class='n'>2</td></tr><tr><td>empty-string</td><td class='n'>2</td><td class='n'>2</td></tr><tr><td>int-plus-one</td><td class='n'>2</td><td class='n'>2</td></tr>
+<tr><td><b>total</b></td><td class="n">27</td><td class="n">27</td></tr></table></div>
+<div class="tbl"><table><tr><th></th><th>Check</th></tr><tr><td><span class="dot ok">✓</span></td><td>nop agent scores 0.0</td></tr><tr><td><span class="dot ok">✓</span></td><td>oracle agent scores 1.0</td></tr><tr><td><span class="dot ok">✓</span></td><td>saboteur (solution + one regression) scores 0.0</td></tr><tr><td><span class="dot ok">✓</span></td><td>partial agent scores strictly between 0 and 1</td></tr><tr><td><span class="dot ok">✓</span></td><td>mutation score at least 0.7</td></tr><tr><td><span class="dot ok">✓</span></td><td>unmutated, re-printed solution still scores 1.0</td></tr><tr><td><span class="dot ok">✓</span></td><td>no hidden test passes on upstream click main</td></tr><tr><td><span class="dot ok">✓</span></td><td>two oracle gradings give identical per-test results</td></tr></table></div></div>
+<p class="tiny" style="margin-top:2mm">Upstream main checked at <code>08b803cf32ceb2ae6a772c62d5da42757a897d44</code>.
+Oracle results SHA-256 <code>517825719e455e02…</code></p><p class='small' style='margin-top:3mm'><code>python pg/prove.py &lt;task&gt;</code> runs the same analysis on any task in about 80 seconds.</p></section><section><div class="rh"><span class="wm">Proving Ground</span><span class="sec">Method and reproduction</span></div>
+<h2>How the evidence is produced</h2>
+<div class="g2" style="margin-bottom:4mm">
+<div class="card t-sage small"><h3>Outcomes are derived, not guessed</h3><ul class="tick" style="margin-top:2mm">
+<li>The full Click suite runs at the base commit and again with the reference patch, inside <code>docker run --network none</code>.</li>
+<li>fail→pass = hidden tests failing before and passing after. pass→pass = everything passing in both runs.</li>
+<li>Image pinned by digest, pytest 9.0.2, Click checked out at a fixed commit.</li></ul></div>
+<div class="card t-blue small"><h3>Graded the way Harbor grades</h3><ul class="tick" style="margin-top:2mm">
+<li>Separate verifier container. A collect hook saves the agent's diff (tests excluded) and the verifier applies it to a clean checkout.</li>
+<li>reward = 0 if any pass→pass test fails, else passed f2p / total f2p (<code>tests/grade.py</code>).</li>
+<li><code>harbor lint</code> plus real <code>harbor run</code> jobs with the nop and oracle agents.</li></ul></div>
+<div class="card t-amber small"><h3>Static checks before Docker</h3><ul class="tick" style="margin-top:2mm">
+<li>Every requirement has a test, and every test names a requirement.</li>
+<li>Hidden tests may not use the network, sleep, or touch files outside <code>tmp_path</code>.</li>
+<li>The solution patch is produced by <code>git diff</code>, so it always applies.</li></ul></div>
+<div class="card t-rose small"><h3>Feedback loop</h3><ul class="tick" style="margin-top:2mm">
+<li>Tasks are built in a staging folder and published only after they validate.</li>
+<li>Failures go back to the model as a normalised pytest excerpt, up to 4 attempts.</li>
+<li>Result: 5/5 tasks published with every gate green and 0 regressions across 12,171 pass→pass tests.</li></ul></div>
+</div>
+<h3 style="margin-bottom:2mm">Reproduce</h3>
+<pre class="term">git clone https://github.com/pallets/click workspace/click
+git -C workspace/click checkout cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+python pg/run.py --llm mock     # ideas, tasks, Docker validation, Harbor matrix
+python pg/prove.py              # mutation testing, scripted agents, upstream check
+python pg/report.py --pdf       # this report</pre>
+<p class="tiny" style="margin-top:2mm">Tools: Python 3.12 (stdlib only), Docker, Harbor 0.25.0, pytest 9.0.2. Models: mock (default) or
+Gemini 3.5 Flash on the free tier (<code>--llm live</code>). Built with Claude Code (Claude Opus 5.5).</p>
+<div class="foot"><span>Proving Ground · Innodata AI Hackathon · Track 1</span><span>generated by pg/report.py</span></div>
+</section>
+</main></body></html>
