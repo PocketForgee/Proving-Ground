@@ -1,0 +1,17 @@
+[
+ {"id": "hook", "text": "Every AI coding benchmark is a pile of tasks. Each one is a feature request, a hidden test suite, and a reference solution. But who checks the tasks?"},
+ {"id": "gap", "text": "A generated task can look perfect and still measure nothing. Ask a model for a new Enum Choice type, and it forgets that Click's Choice has accepted enums since version 8.2. That task is a lookup, not engineering."},
+ {"id": "reveal", "text": "This is Proving Ground. A task factory for Click, the Python command line library, that only ships tasks it can prove."},
+ {"id": "run", "text": "One command runs the whole factory. It maps Click's public API, asks a model for feature ideas across five behaviour axes, and builds each task in a staging folder."},
+ {"id": "novelty", "text": "Two gates guard novelty. A critic reads Click's upstream changelog and has to quote its evidence. Then git grep searches the base commit and upstream main for every new name. Four look-alike ideas never reach a line of code."},
+ {"id": "instruction", "text": "Let's follow one task: conflicts with. The agent sees only this file. Plain requirements, R1 to R4, each one testable."},
+ {"id": "tests", "text": "Every requirement gets hidden tests named after it. R2 becomes test r2, conflict is usage error. If a requirement has no test, the task goes back for another round."},
+ {"id": "patch", "text": "The reference solution is a real patch to Click's core, produced by git diff, so it always applies."},
+ {"id": "docker", "text": "Now the proof. Inside Docker, with the network off, the full Click suite runs twice. At the base commit, the ten hidden tests fail. With the patch, all two thousand four hundred and forty four pass. Those outcomes are measured, never guessed."},
+ {"id": "harbor", "text": "Then Harbor grades it the way an agent will be graded. A separate verifier applies the agent's patch to a clean checkout. The empty patch scores zero. The reference scores one. Break a single existing test, and the reward drops to zero."},
+ {"id": "prover", "text": "Then we try to break the task, with no model at all. Twenty seven mutants of the solution: flipped comparisons, deleted statements. The hidden tests catch every one. Half a solution earns partial credit. A saboteur that breaks old behaviour earns nothing."},
+ {"id": "five", "text": "The same pipeline built five tasks, each on a different axis: a byte size type, conflicting options, usage examples in help, allowed file extensions, and default subcommands. All five pass Harbor."},
+ {"id": "numbers", "text": "Behind those five tasks: almost forty nine thousand test executions, twelve thousand regression tests on guard, and a perfect Harbor matrix."},
+ {"id": "rerun", "text": "And it costs nothing to rerun. The submitted run uses a disclosed, deterministic mock model, so you get the same result offline. Add a free Gemini key and pass llm live to generate with a real model."},
+ {"id": "end", "text": "Proving Ground. A task factory that only ships tasks it can prove."}
+]
