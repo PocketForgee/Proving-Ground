@@ -1,0 +1,17 @@
+{
+ "hook": 9.707,
+ "gap": 14.187,
+ "reveal": 7.595,
+ "run": 11.499,
+ "novelty": 14.784,
+ "instruction": 8.704,
+ "tests": 11.413,
+ "patch": 6.016,
+ "docker": 14.869,
+ "harbor": 15.403,
+ "prover": 16.363,
+ "five": 13.376,
+ "numbers": 9.216,
+ "rerun": 13.952,
+ "end": 4.309
+}
